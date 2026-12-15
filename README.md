@@ -13,8 +13,10 @@ Unofficial LaTeX thesis templates for JAIST.
 
 ## How to use
 
-- **Overleaf.** Upload your zip and click **Recompile**.
+- **Overleaf.** Upload the zip directly.
 - **Local.** Unzip and run `latexmk` (or `make` in a cloned repo).
+
+For a Research Project Report, change `degree=msc` to `degree=rp` in `main.tex`.
 
 Key files:
 
@@ -29,8 +31,6 @@ PhD zips also include:
 
 - `phd-abstract.tex` (1-page English abstract)
 - `phd-hearing.tex` (formal hearing abstract)
-
-For a Research Project Report, change `degree=msc` to `degree=rp` in `main.tex`.
 
 ## Why use this instead of the official template
 

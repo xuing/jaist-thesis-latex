@@ -13,8 +13,10 @@ JAIST 向けの非公式学位論文 LaTeX テンプレートです。
 
 ## 使い方
 
-- **Overleaf。** ZIP をアップロードして **Recompile** を押します。
+- **Overleaf。** ZIP をそのままアップロードします。
 - **ローカル。** ZIP を展開して `latexmk` を実行します（クローンした場合は `make`）。
+
+課題研究報告書は `main.tex` の `degree=msc` を `degree=rp` に変更します。
 
 主なファイル：
 
@@ -29,8 +31,6 @@ JAIST 向けの非公式学位論文 LaTeX テンプレートです。
 
 - `phd-abstract.tex`（1 ページ英文要旨）
 - `phd-hearing.tex`（公聴会用論文概要）
-
-課題研究報告書は `main.tex` の `degree=msc` を `degree=rp` に変更します。
 
 ## 公式テンプレートではなく本テンプレートを使う理由
 

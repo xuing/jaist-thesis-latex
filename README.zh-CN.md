@@ -13,8 +13,10 @@ JAIST 非官方学位论文 LaTeX 模板。
 
 ## 使用方法
 
-- **Overleaf。** 上传压缩包，直接点 **Recompile**。
+- **Overleaf。** 直接上传压缩包即可。
 - **本地。** 解压后运行 `latexmk`（克隆仓库则运行 `make`）。
+
+写硕士课题研究报告时，把 `main.tex` 里的 `degree=msc` 改成 `degree=rp`。
 
 主要文件：
 
@@ -29,8 +31,6 @@ JAIST 非官方学位论文 LaTeX 模板。
 
 - `phd-abstract.tex`（1 页英文要旨）
 - `phd-hearing.tex`（公听会论文概要）
-
-写硕士课题研究报告时，把 `main.tex` 里的 `degree=msc` 改成 `degree=rp`。
 
 ## 为什么选择本模板而非学校官方模板
 
