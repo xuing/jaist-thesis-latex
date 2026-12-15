@@ -40,7 +40,7 @@ This template follows the official cover, page order, and Degree Application Gui
 
 - Compiles on Overleaf and local TeX Live with 0 warnings, outputting archival PDFs with all fonts embedded.
 - Splits your thesis by chapter, with Overleaf outline navigation from `main.tex` and editor jump-to-PDF from any chapter file.
-- Generates IEEE references and a grouped `[P1]` publication list automatically.
+- Generates IEEE references and a categorized publication list automatically.
 - Includes PDF bookmarks, automatic cross-references, auto-hiding abbreviation/symbol lists, and working examples for figures, tables, math, theorems, algorithms, and code.
 - Supports draft mode (top date banner and `\TODO` markers) and two-sided print layout.
 
