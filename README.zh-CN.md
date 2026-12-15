@@ -13,7 +13,7 @@ JAIST 非官方学位论文 LaTeX 模板。
 
 ## 使用方法
 
-- **Overleaf。** 直接上传压缩包即可。
+- **Overleaf。** 直接上传压缩包即可，通过 Integrations 中的 Git 集成还可以让你的 Agent 帮助你（笑）。
 - **本地。** 解压后运行 `latexmk`（克隆仓库则运行 `make`）。
 
 写硕士课题研究报告时，把 `main.tex` 里的 `degree=msc` 改成 `degree=rp`。

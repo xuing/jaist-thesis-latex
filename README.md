@@ -13,7 +13,7 @@ Unofficial LaTeX thesis templates for JAIST.
 
 ## How to use
 
-- **Overleaf.** Upload the zip directly.
+- **Overleaf.** Upload the zip directly. Connect Git under Integrations and your agent can help out too (haha).
 - **Local.** Unzip and run `latexmk` (or `make` in a cloned repo).
 
 For a Research Project Report, change `degree=msc` to `degree=rp` in `main.tex`.
