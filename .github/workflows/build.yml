@@ -3,8 +3,20 @@ name: Build & Verify JAIST Thesis PDFs
 on:
   push:
     branches: [main]
+    tags: ['v*']
+    paths-ignore:
+      - '**/*.md'
+      - 'LICENSE'
   pull_request:
     branches: [main]
+    paths-ignore:
+      - '**/*.md'
+      - 'LICENSE'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build-primary:
@@ -26,68 +38,55 @@ jobs:
           sudo ln -sf /opt/verapdf/verapdf /usr/local/bin/verapdf
           verapdf --version
 
-      - name: Compile English & Japanese templates (MSc, RP, PhD smoke, standalone abstract & hearing) and release zips
+      - name: Package release zips and compile all variants in parallel
         run: |
-          make USE_DOCKER=1 TEX_IMAGE=texlive/texlive:latest english english-lualatex japanese dist
+          make dist
 
-          mkdir -p build/en/phd/chapters build/en/rp/chapters build/ja/phd/chapters build/ja/rp/chapters
-          sed 's/degree=msc/degree=phd/; s/layout=oneside/layout=twoside/; s/examiners=false/examiners=true/; s/status=final/status=draft/; s/\\input{metadata}/\\input{metadata}\n\\jaistCollabUniv{Partner University}/' english/main.tex > english/main-phd-smoke.tex
-          docker run --rm -u $(id -u):$(id -g) -e HOME=/texcache -v /tmp/jaist-texlive-cache:/texcache -v "$(pwd):/work" -w /work/english texlive/texlive:latest latexmk -pdf -outdir=../build/en/phd main-phd-smoke.tex
-          rm -f english/main-phd-smoke.tex
+          rm -rf /tmp/ci-work
+          mkdir -p /tmp/ci-work/en-master /tmp/ci-work/en-phd /tmp/ci-work/ja-master /tmp/ci-work/ja-phd
+          unzip -q dist/jaist-thesis-en-master.zip -d /tmp/ci-work/en-master
+          unzip -q dist/jaist-thesis-en-phd.zip    -d /tmp/ci-work/en-phd
+          unzip -q dist/jaist-thesis-ja-master.zip -d /tmp/ci-work/ja-master
+          unzip -q dist/jaist-thesis-ja-phd.zip    -d /tmp/ci-work/ja-phd
 
-          sed 's/degree=msc/degree=rp/' english/main.tex > english/main-rp-smoke.tex
-          docker run --rm -u $(id -u):$(id -g) -e HOME=/texcache -v /tmp/jaist-texlive-cache:/texcache -v "$(pwd):/work" -w /work/english texlive/texlive:latest latexmk -pdf -outdir=../build/en/rp main-rp-smoke.tex
-          rm -f english/main-rp-smoke.tex
+          test ! -e /tmp/ci-work/en-master/phd-abstract.tex
+          test ! -e /tmp/ci-work/en-master/phd-hearing.tex
+          test ! -e /tmp/ci-work/ja-master/phd-abstract.tex
+          test ! -e /tmp/ci-work/ja-master/phd-hearing.tex
+          grep -q '^  degree=msc,' /tmp/ci-work/en-master/main.tex
+          grep -q '^  degree=msc,' /tmp/ci-work/ja-master/main.tex
+          if grep -q 'phd' /tmp/ci-work/en-master/main.tex /tmp/ci-work/ja-master/main.tex; then exit 1; fi
+          if grep -q '\\jaistLab' /tmp/ci-work/en-master/metadata.tex /tmp/ci-work/ja-master/metadata.tex; then exit 1; fi
+          if grep -q '\\jaistTitleEn\|\\jaistAuthorEn\|\\jaistDivisionEn' /tmp/ci-work/ja-master/metadata.tex; then exit 1; fi
+          grep -q '^  degree=phd,' /tmp/ci-work/en-phd/main.tex
+          grep -q '^  degree=phd,' /tmp/ci-work/ja-phd/main.tex
+          if grep -q 'degree=msc\|degree=rp' /tmp/ci-work/en-phd/main.tex /tmp/ci-work/ja-phd/main.tex; then exit 1; fi
 
-          sed 's/degree=msc/degree=phd/; s/layout=oneside/layout=twoside/; s/examiners=false/examiners=true/; s/status=final/status=draft/; s/\\input{metadata}/\\input{metadata}\n\\jaistCollabUniv{○○大学}/' japanese/main.tex > japanese/main-phd-smoke.tex
-          docker run --rm -u $(id -u):$(id -g) -e HOME=/texcache -v /tmp/jaist-texlive-cache:/texcache -v "$(pwd):/work" -w /work/japanese texlive/texlive:latest latexmk -lualatex -outdir=../build/ja/phd main-phd-smoke.tex
-          rm -f japanese/main-phd-smoke.tex
+          cp -r /tmp/ci-work/en-master /tmp/ci-work/en-lua
+          cp -r /tmp/ci-work/en-master /tmp/ci-work/en-rp
+          cp -r /tmp/ci-work/en-phd    /tmp/ci-work/en-phd-opts
+          cp -r /tmp/ci-work/ja-master /tmp/ci-work/ja-rp
+          cp -r /tmp/ci-work/ja-phd    /tmp/ci-work/ja-phd-opts
+          sed -i 's/degree=msc/degree=rp/' /tmp/ci-work/en-rp/main.tex /tmp/ci-work/ja-rp/main.tex
+          sed -i 's/layout=oneside/layout=twoside/; s/examiners=false/examiners=true/; s/status=final/status=draft/; s/\\input{metadata}/\\input{metadata}\n\\jaistCollabUniv{Partner University}/' /tmp/ci-work/en-phd-opts/main.tex
+          sed -i 's/layout=oneside/layout=twoside/; s/examiners=false/examiners=true/; s/status=final/status=draft/; s/\\input{metadata}/\\input{metadata}\n\\jaistCollabUniv{○○大学}/' /tmp/ci-work/ja-phd-opts/main.tex
 
-          sed 's/degree=msc/degree=rp/' japanese/main.tex > japanese/main-rp-smoke.tex
-          docker run --rm -u $(id -u):$(id -g) -e HOME=/texcache -v /tmp/jaist-texlive-cache:/texcache -v "$(pwd):/work" -w /work/japanese texlive/texlive:latest latexmk -lualatex -outdir=../build/ja/rp main-rp-smoke.tex
-          rm -f japanese/main-rp-smoke.tex
-
-          rm -rf /tmp/zip-ci
-          mkdir -p /tmp/zip-ci/en-master /tmp/zip-ci/en-phd /tmp/zip-ci/ja-master /tmp/zip-ci/ja-phd
-          unzip -q dist/jaist-thesis-en-master.zip -d /tmp/zip-ci/en-master
-          unzip -q dist/jaist-thesis-en-phd.zip -d /tmp/zip-ci/en-phd
-          unzip -q dist/jaist-thesis-ja-master.zip -d /tmp/zip-ci/ja-master
-          unzip -q dist/jaist-thesis-ja-phd.zip -d /tmp/zip-ci/ja-phd
-          test ! -e /tmp/zip-ci/en-master/phd-abstract.tex
-          test ! -e /tmp/zip-ci/en-master/phd-hearing.tex
-          test ! -e /tmp/zip-ci/ja-master/phd-abstract.tex
-          test ! -e /tmp/zip-ci/ja-master/phd-hearing.tex
-          grep -q '^  degree=msc,' /tmp/zip-ci/en-master/main.tex
-          grep -q '^  degree=msc,' /tmp/zip-ci/ja-master/main.tex
-          if grep -q 'phd' /tmp/zip-ci/en-master/main.tex /tmp/zip-ci/ja-master/main.tex; then exit 1; fi
-          if grep -q '\\jaistLab' /tmp/zip-ci/en-master/metadata.tex /tmp/zip-ci/ja-master/metadata.tex; then exit 1; fi
-          if grep -q '\\jaistTitleEn\|\\jaistAuthorEn\|\\jaistDivisionEn' /tmp/zip-ci/ja-master/metadata.tex; then exit 1; fi
-          grep -q '^  degree=phd,' /tmp/zip-ci/en-phd/main.tex
-          grep -q '^  degree=phd,' /tmp/zip-ci/ja-phd/main.tex
-          if grep -q 'degree=msc\|degree=rp' /tmp/zip-ci/en-phd/main.tex /tmp/zip-ci/ja-phd/main.tex; then exit 1; fi
-          docker run --rm -u $(id -u):$(id -g) -e HOME=/texcache -v /tmp/jaist-texlive-cache:/texcache -v /tmp/zip-ci:/work texlive/texlive:latest sh -c '
+          mkdir -p /tmp/jaist-texlive-cache
+          docker run --rm -u $(id -u):$(id -g) -e HOME=/texcache \
+            -v /tmp/jaist-texlive-cache:/texcache \
+            -v /tmp/ci-work:/work \
+            texlive/texlive:latest sh -c '
             set -e
             biber --version >/dev/null
-            (cd /work/en-master && latexmk) & p1=$!
-            (cd /work/en-phd && latexmk && latexmk phd-abstract.tex && latexmk phd-hearing.tex) & p2=$!
-            (cd /work/ja-master && latexmk -pdf main.tex) & p3=$!
-            (cd /work/ja-phd && latexmk && latexmk phd-abstract.tex && latexmk phd-hearing.tex) & p4=$!
+            (cd /work/ja-phd && latexmk -quiet && latexmk -quiet phd-abstract.tex && latexmk -quiet phd-hearing.tex) & p1=$!
+            (cd /work/ja-phd-opts && latexmk -quiet && cd /work/en-master && latexmk -quiet && cd /work/en-rp && latexmk -quiet) & p2=$!
+            (cd /work/ja-master && latexmk -quiet -pdf main.tex && cd /work/en-phd && latexmk -quiet && latexmk -quiet phd-abstract.tex && latexmk -quiet phd-hearing.tex) & p3=$!
+            (cd /work/ja-rp && latexmk -quiet && cd /work/en-lua && latexmk -quiet -lualatex main.tex && cd /work/en-phd-opts && latexmk -quiet) & p4=$!
             wait "$p1"
             wait "$p2"
             wait "$p3"
             wait "$p4"
           '
-          for pdf in \
-            /tmp/zip-ci/en-master/main.pdf /tmp/zip-ci/en-phd/main.pdf /tmp/zip-ci/en-phd/phd-abstract.pdf /tmp/zip-ci/en-phd/phd-hearing.pdf \
-            /tmp/zip-ci/ja-master/main.pdf /tmp/zip-ci/ja-phd/main.pdf /tmp/zip-ci/ja-phd/phd-abstract.pdf /tmp/zip-ci/ja-phd/phd-hearing.pdf; do
-            test -s "$pdf"
-            log="${pdf%.pdf}.log"
-            test -s "$log"
-            if grep -Eq '! LaTeX Error|Emergency stop|Undefined control sequence|There were undefined references|Citation .* undefined|Missing character:|Overfull \\hbox|Overfull \\vbox|Unused global option|LaTeX Font Warning|LaTeX Warning:|LaTeX3 Warning:|Class [a-zA-Z0-9_-]+ Warning:|Package [a-zA-Z0-9_-]+ Warning:' "$log"; then
-              echo "Build error/warning in $log" >&2
-              exit 1
-            fi
-          done
 
       - name: Verify A4, embedded fonts, logs, page counts, and ISO 19005-2 (PDF/A-2b)
         run: |
@@ -96,22 +95,36 @@ jobs:
           from pathlib import Path
 
           A4_W, A4_H, TOL = 595.276, 841.890, 1.5
+          WARN_RE = re.compile(
+              r"! LaTeX Error|Emergency stop|Undefined control sequence|There were undefined references|"
+              r"Citation .* undefined|Missing character:|Overfull \\hbox|Overfull \\vbox|Unused global option|"
+              r"LaTeX Font Warning|LaTeX Warning:|LaTeX3 Warning:|Class [a-zA-Z0-9_-]+ Warning:|Package [a-zA-Z0-9_-]+ Warning:"
+          )
           targets = [
-              ("build/en/main/main.pdf", None),
-              ("build/en/main-lua/main-lua.pdf", None),
-              ("build/en/phd/main-phd-smoke.pdf", None),
-              ("build/en/rp/main-rp-smoke.pdf", None),
-              ("build/en/phd-abstract/phd-abstract.pdf", 1),
-              ("build/en/phd-hearing/phd-hearing.pdf", None),
-              ("build/ja/main/main.pdf", None),
-              ("build/ja/phd/main-phd-smoke.pdf", None),
-              ("build/ja/rp/main-rp-smoke.pdf", None),
-              ("build/ja/phd-abstract/phd-abstract.pdf", 1),
-              ("build/ja/phd-hearing/phd-hearing.pdf", None),
+              ("/tmp/ci-work/en-master/main.pdf", None),
+              ("/tmp/ci-work/en-lua/main.pdf", None),
+              ("/tmp/ci-work/en-rp/main.pdf", None),
+              ("/tmp/ci-work/en-phd/main.pdf", None),
+              ("/tmp/ci-work/en-phd/phd-abstract.pdf", 1),
+              ("/tmp/ci-work/en-phd/phd-hearing.pdf", None),
+              ("/tmp/ci-work/en-phd-opts/main.pdf", None),
+              ("/tmp/ci-work/ja-master/main.pdf", None),
+              ("/tmp/ci-work/ja-rp/main.pdf", None),
+              ("/tmp/ci-work/ja-phd/main.pdf", None),
+              ("/tmp/ci-work/ja-phd/phd-abstract.pdf", 1),
+              ("/tmp/ci-work/ja-phd/phd-hearing.pdf", None),
+              ("/tmp/ci-work/ja-phd-opts/main.pdf", None),
           ]
           errors = []
           for rel, exact_pages in targets:
               pdf = Path(rel)
+              if not pdf.is_file() or pdf.stat().st_size == 0:
+                  errors.append(f"{rel}: missing or empty PDF")
+                  continue
+              log_path = pdf.with_suffix(".log")
+              if not log_path.is_file() or log_path.stat().st_size == 0:
+                  errors.append(f"{rel}: missing or empty log")
+                  continue
               info = subprocess.run(["pdfinfo", str(pdf)], capture_output=True, text=True, check=True).stdout
               meta = dict(line.split(":", 1) for line in info.splitlines() if ":" in line)
               pages = int(meta["Pages"].strip())
@@ -127,20 +140,29 @@ jobs:
               for ln in [x for x in fonts.splitlines()[2:] if x.strip()]:
                   if ln.split()[-5] != "yes":
                       errors.append(f"{rel}: unembedded font: {ln}")
-              log = pdf.with_suffix(".log").read_text(encoding="utf-8", errors="replace")
-              if re.search(r"! LaTeX Error|Emergency stop|Undefined control sequence|There were undefined references|Citation .* undefined|Missing character:|Overfull \\hbox|Overfull \\vbox|Unused global option|LaTeX Font Warning|LaTeX Warning:|LaTeX3 Warning:|Class [a-zA-Z0-9_-]+ Warning:|Package [a-zA-Z0-9_-]+ Warning:", log):
+              log = log_path.read_text(encoding="utf-8", errors="replace")
+              if WARN_RE.search(log):
                   errors.append(f"{rel}: error/warning in build log")
-              vp = subprocess.run(["verapdf", "-f", "2b", "--format", "mrr", str(pdf)], capture_output=True, text=True, check=False)
-              reps = ET.fromstring(vp.stdout).findall(".//validationReport")
-              if not reps or any(r.attrib.get("isCompliant") != "true" for r in reps):
-                  errors.append(f"{rel}: veraPDF PDF/A-2b non-compliant")
               print(f"[CHECKED] {rel} pages={pages}")
-          ja_text = subprocess.run(["pdftotext", "build/ja/main/main.pdf", "-"], capture_output=True, text=True, check=True).stdout
+
+          if not errors:
+              pdf_args = [rel for rel, _ in targets]
+              vp = subprocess.run(["verapdf", "-f", "2b", "--format", "mrr", *pdf_args], capture_output=True, text=True, check=False)
+              jobs = ET.fromstring(vp.stdout).findall(".//job")
+              if len(jobs) != len(targets):
+                  errors.append(f"veraPDF returned {len(jobs)} job(s), expected {len(targets)}")
+              for job in jobs:
+                  name = job.findtext(".//item/name") or "unknown"
+                  reps = job.findall(".//validationReport")
+                  if not reps or any(r.attrib.get("isCompliant") != "true" for r in reps):
+                      errors.append(f"{name}: veraPDF PDF/A-2b non-compliant")
+
+          ja_text = subprocess.run(["pdftotext", "/tmp/ci-work/ja-master/main.pdf", "-"], capture_output=True, text=True, check=True).stdout
           if not re.search(r"第\s*3\s*章、\s*4\s*章", ja_text) or re.search(r"[図表第]\s*\d+(\.\d+)?\s*(章|節)?\s*(and|to)\s*\d+", ja_text):
-              errors.append("build/ja/main/main.pdf: multi-label Japanese zcref failed localization")
+              errors.append("ja-master/main.pdf: multi-label Japanese zcref failed localization")
           if errors:
               sys.exit("\n".join(errors))
-          print("ALL 11 PDF CHECKS + ALL 4 ZIP BUILDS PASSED.")
+          print(f"ALL {len(targets)} PDF CHECKS (4 RELEASE ZIPS + 5 SMOKE VARIANTS) PASSED.")
           PY
 
       - name: Upload verified sample PDFs
@@ -148,11 +170,12 @@ jobs:
         with:
           name: jaist-thesis-sample-pdfs
           path: |
-            build/en/main/main.pdf
-            build/ja/main/main.pdf
+            /tmp/ci-work/en-master/main.pdf
+            /tmp/ci-work/ja-master/main.pdf
 
   texlive-compat-matrix:
     name: TeX Live Compatibility (${{ matrix.label }})
+    if: github.event_name != 'push' || startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -169,35 +192,48 @@ jobs:
       - name: Install Poppler
         run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
 
-      - name: Build & verify English and Japanese templates on ${{ matrix.label }}
+      - name: Build & verify all release zips on ${{ matrix.label }} in parallel
         run: |
-          make USE_DOCKER=1 TEX_IMAGE=${{ matrix.image }} english english-lualatex japanese
-          mkdir -p build/en/phd/chapters build/ja/phd/chapters
-          sed 's/degree=msc/degree=phd/' english/main.tex > english/main-phd-smoke.tex
-          docker run --rm -u $(id -u):$(id -g) -e HOME=/texcache -v /tmp/jaist-texlive-cache:/texcache -v "$(pwd):/work" -w /work/english ${{ matrix.image }} latexmk -pdf -outdir=../build/en/phd main-phd-smoke.tex
-          rm -f english/main-phd-smoke.tex
-          sed 's/degree=msc/degree=phd/' japanese/main.tex > japanese/main-phd-smoke.tex
-          docker run --rm -u $(id -u):$(id -g) -e HOME=/texcache -v /tmp/jaist-texlive-cache:/texcache -v "$(pwd):/work" -w /work/japanese ${{ matrix.image }} latexmk -lualatex -outdir=../build/ja/phd main-phd-smoke.tex
-          rm -f japanese/main-phd-smoke.tex
+          make dist
+          rm -rf /tmp/ci-compat
+          mkdir -p /tmp/ci-compat/en-master /tmp/ci-compat/en-phd /tmp/ci-compat/ja-master /tmp/ci-compat/ja-phd
+          unzip -q dist/jaist-thesis-en-master.zip -d /tmp/ci-compat/en-master
+          unzip -q dist/jaist-thesis-en-phd.zip    -d /tmp/ci-compat/en-phd
+          unzip -q dist/jaist-thesis-ja-master.zip -d /tmp/ci-compat/ja-master
+          unzip -q dist/jaist-thesis-ja-phd.zip    -d /tmp/ci-compat/ja-phd
+          cp -r /tmp/ci-compat/en-master /tmp/ci-compat/en-lua
+
+          mkdir -p /tmp/jaist-texlive-cache
+          docker run --rm -u $(id -u):$(id -g) -e HOME=/texcache \
+            -v /tmp/jaist-texlive-cache:/texcache \
+            -v /tmp/ci-compat:/work \
+            ${{ matrix.image }} sh -c '
+            set -e
+            biber --version >/dev/null
+            (cd /work/en-master && latexmk -quiet && cd /work/en-lua && latexmk -quiet -lualatex main.tex) & p1=$!
+            (cd /work/en-phd && latexmk -quiet && latexmk -quiet phd-abstract.tex && latexmk -quiet phd-hearing.tex) & p2=$!
+            (cd /work/ja-master && latexmk -quiet -pdf main.tex) & p3=$!
+            (cd /work/ja-phd && latexmk -quiet && latexmk -quiet phd-abstract.tex && latexmk -quiet phd-hearing.tex) & p4=$!
+            wait "$p1"
+            wait "$p2"
+            wait "$p3"
+            wait "$p4"
+          '
           for pdf in \
-            build/en/main/main.pdf build/en/main-lua/main-lua.pdf build/en/phd/main-phd-smoke.pdf \
-            build/en/phd-abstract/phd-abstract.pdf build/en/phd-hearing/phd-hearing.pdf \
-            build/ja/main/main.pdf build/ja/phd/main-phd-smoke.pdf \
-            build/ja/phd-abstract/phd-abstract.pdf build/ja/phd-hearing/phd-hearing.pdf; do
+            /tmp/ci-compat/en-master/main.pdf /tmp/ci-compat/en-lua/main.pdf \
+            /tmp/ci-compat/en-phd/main.pdf /tmp/ci-compat/en-phd/phd-abstract.pdf /tmp/ci-compat/en-phd/phd-hearing.pdf \
+            /tmp/ci-compat/ja-master/main.pdf /tmp/ci-compat/ja-phd/main.pdf \
+            /tmp/ci-compat/ja-phd/phd-abstract.pdf /tmp/ci-compat/ja-phd/phd-hearing.pdf; do
+            test -s "$pdf"
             pdfinfo "$pdf" | grep -q 'Encrypted:.*no'
-          done
-          if [ "${{ matrix.label }}" = "TeX Live 2025" ]; then
-            pdfinfo -meta build/en/main/main.pdf | grep -q 'pdfaid:part'
-            pdfinfo -meta build/ja/main/main.pdf | grep -q 'pdfaid:part'
-          fi
-          for log in \
-            build/en/main/main.log build/en/main-lua/main-lua.log build/en/phd/main-phd-smoke.log \
-            build/en/phd-abstract/phd-abstract.log build/en/phd-hearing/phd-hearing.log \
-            build/ja/main/main.log build/ja/phd/main-phd-smoke.log \
-            build/ja/phd-abstract/phd-abstract.log build/ja/phd-hearing/phd-hearing.log; do
+            log="${pdf%.pdf}.log"
             test -s "$log"
             if grep -Eq '! LaTeX Error|Emergency stop|Undefined control sequence|There were undefined references|Citation .* undefined|Missing character:|Overfull \\hbox|Overfull \\vbox|Unused global option|LaTeX Font Warning|LaTeX Warning:|LaTeX3 Warning:|Class [a-zA-Z0-9_-]+ Warning:|Package [a-zA-Z0-9_-]+ Warning:' "$log"; then
               echo "Build error/warning in $log" >&2
               exit 1
             fi
           done
+          if [ "${{ matrix.label }}" = "TeX Live 2025" ]; then
+            pdfinfo -meta /tmp/ci-compat/en-master/main.pdf | grep -q 'pdfaid:part'
+            pdfinfo -meta /tmp/ci-compat/ja-master/main.pdf | grep -q 'pdfaid:part'
+          fi

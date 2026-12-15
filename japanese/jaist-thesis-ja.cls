@@ -144,7 +144,11 @@
   TateFeatures={JFM=jlreqv},
   BoldFont=HaranoAjiGothic-Bold.otf,
 ]{HaranoAjiGothic-Medium.otf}
-\setmonofont{Latin Modern Mono}[BoldFont=lmmonolt10-bold.otf]
+\setmonofont{lmmono10-regular.otf}[
+  BoldFont=lmmonolt10-bold.otf,
+  ItalicFont=lmmono10-italic.otf,
+  BoldItalicFont=lmmonolt10-boldoblique.otf,
+]
 
 \jaistIfThesisMode{%
   \jaistIfTwoside{%

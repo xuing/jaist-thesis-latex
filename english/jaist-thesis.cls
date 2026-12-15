@@ -126,7 +126,11 @@
 
 \ifluatex
   \RequirePackage{fontspec}
-  \setmonofont{Latin Modern Mono}[BoldFont=lmmonolt10-bold.otf]
+  \setmonofont{lmmono10-regular.otf}[
+    BoldFont=lmmonolt10-bold.otf,
+    ItalicFont=lmmono10-italic.otf,
+    BoldItalicFont=lmmonolt10-boldoblique.otf,
+  ]
 \else
   \RequirePackage[T1]{fontenc}
   \RequirePackage{lmodern}
