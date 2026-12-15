@@ -69,12 +69,6 @@ specs = [
             "metadata.tex": [
                 ("\\jaistStudentID{0000000}\n", ""),
                 ("\\jaistLab{Your Laboratory Name}\n", ""),
-                (
-                    "% Optional: uncomment if enrolled in a Collaborative Education Program",
-                    "% Optional: printed on the cover only when `coverid=true` in main.tex\n"
-                    "% \\jaistStudentID{0000000}\n\n"
-                    "% Optional: uncomment if enrolled in a Collaborative Education Program",
-                ),
             ],
             "chapters/00_abstract.tex": [
                 (
@@ -87,7 +81,7 @@ specs = [
         },
         {
             "main.tex": ("degree=msc,", ("phd",)),
-            "metadata.tex": ("\\jaistTitle{", ("\\jaistLab{",)),
+            "metadata.tex": ("\\jaistTitle{", ("\\jaistLab{", "\\jaistStudentID{")),
             "chapters/00_abstract.tex": ("master's thesis", ("doctoral dissertation",)),
         },
     ),
@@ -98,9 +92,14 @@ specs = [
                 ("%%   degree=msc | rp | phd         (Master's Thesis / Research Project / PhD)\n", ""),
                 ("  degree=msc,", "  degree=phd,"),
             ],
+            "metadata.tex": [("\\jaistSupervisorTitle{Professor}\n", "")],
             "chapters/00_abstract.tex": [(abstract_both, abstract_phd)],
         },
-        {"main.tex": ("degree=phd,", ("degree=msc",)), "chapters/00_abstract.tex": ("doctoral dissertation", ("master's thesis",))},
+        {
+            "main.tex": ("degree=phd,", ("degree=msc",)),
+            "metadata.tex": ("\\jaistLab{", ("\\jaistSupervisorTitle{",)),
+            "chapters/00_abstract.tex": ("doctoral dissertation", ("master's thesis",)),
+        },
     ),
     (
         "jaist-thesis-ja-master.zip", Path("japanese"), ["jaist-thesis-ja.cls"] + common,
@@ -121,12 +120,6 @@ specs = [
                     "\\jaistDivisionEn{Division of Advanced Science and Technology}\n",
                     "% 英文要旨（Abstract）末尾のキーワード\n",
                 ),
-                (
-                    "% 任意：協働教育プログラムの対象学生のみコメントを外してください",
-                    "% 任意：main.tex で coverid=true を指定したときのみ表紙に表示されます\n"
-                    "% \\jaistStudentID{0000000}\n\n"
-                    "% 任意：協働教育プログラムの対象学生のみコメントを外してください",
-                ),
             ],
             "publications.bib": [
                 ("（\\makejaistpublications および公聴会用概要の第3部で自動出力）", "（\\makejaistpublications で自動出力）"),
@@ -143,7 +136,7 @@ specs = [
         },
         {
             "main.tex": ("degree=msc,", ("phd",)),
-            "metadata.tex": ("\\jaistKeywords{", ("博士論文", "\\jaistLab{", "\\jaistTitleEn{", "\\jaistAuthorEn{", "\\jaistDivisionEn{")),
+            "metadata.tex": ("\\jaistKeywords{", ("博士論文", "\\jaistLab{", "\\jaistStudentID{", "\\jaistTitleEn{", "\\jaistAuthorEn{", "\\jaistDivisionEn{")),
             "publications.bib": ("\\makejaistpublications", ("博士学位申請要項",)),
             "chapters/00_abstract.tex": ("master's thesis", ("doctoral dissertation",)),
         },

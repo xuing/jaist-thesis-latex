@@ -4,8 +4,6 @@
 %%   mode=thesis|abstract|hearing (default: thesis)
 %%   layout=oneside|twoside      (default: oneside; thesis mode only)
 %%   bindingoffset=<dim>         (default: 5mm when twoside, 0mm when oneside)
-%%   coverid=false|true          (default: false; hides student ID on public cover)
-%%   examiners=false|true        (default: false; optional committee block on cover)
 %%   status=final|draft          (default: final; adds top DRAFT banner and colored links)
 %%   colorlinks=false|true       (default: false; print-safe black links)
 
@@ -23,8 +21,6 @@
 \tl_new:N   \g__jaist_mode_tl
 \tl_new:N   \g__jaist_layout_tl
 \tl_new:N   \g__jaist_binding_tl
-\bool_new:N \g__jaist_coverid_bool
-\bool_new:N \g__jaist_examiners_bool
 \bool_new:N \g__jaist_draft_bool
 \bool_new:N \g__jaist_colorlinks_bool
 
@@ -42,10 +38,6 @@
     layout .choices:nn = { oneside, twoside }
       { \tl_gset_eq:NN \g__jaist_layout_tl \l_keys_choice_tl },
     bindingoffset .tl_gset:N = \g__jaist_binding_tl,
-    coverid .bool_gset:N = \g__jaist_coverid_bool,
-    coverid .default:n = true,
-    examiners .bool_gset:N = \g__jaist_examiners_bool,
-    examiners .default:n = true,
     status .choices:nn = { final, draft }
       {
         \str_if_eq:VnTF \l_keys_choice_tl { draft }
@@ -69,10 +61,6 @@
   { \str_if_eq:VnTF \g__jaist_mode_tl { abstract } { #1 } { #2 } }
 \NewDocumentCommand{\jaistIfHearingMode}{+m+m}
   { \str_if_eq:VnTF \g__jaist_mode_tl { hearing } { #1 } { #2 } }
-\NewDocumentCommand{\jaistIfCoverID}{+m+m}
-  { \bool_if:NTF \g__jaist_coverid_bool { #1 } { #2 } }
-\NewDocumentCommand{\jaistIfExaminers}{+m+m}
-  { \bool_if:NTF \g__jaist_examiners_bool { #1 } { #2 } }
 \NewDocumentCommand{\jaistIfDraft}{+m+m}
   { \bool_if:NTF \g__jaist_draft_bool { #1 } { #2 } }
 \NewDocumentCommand{\jaistIfColorLinks}{+m+m}
@@ -203,8 +191,6 @@
 \newcommand{\@jaistSupervisor}{Supervisor Name}
 \newcommand{\@jaistSupervisorTitle}{}
 \newcommand{\@jaistLab}{Your Laboratory Name}
-\newcommand{\@jaistMainExaminer}{Main Examiner Name}
-\newcommand{\@jaistExaminers}{}
 \newcommand{\@jaistDivision}{Division of Advanced Science and Technology}
 \newcommand{\@jaistUniversity}{Japan Advanced Institute of Science and Technology}
 \newcommand{\@jaistField}{Your Field of Study}
@@ -218,8 +204,6 @@
 \newcommand{\jaistSupervisor}[1]{\renewcommand{\@jaistSupervisor}{#1}}
 \newcommand{\jaistSupervisorTitle}[1]{\renewcommand{\@jaistSupervisorTitle}{#1}}
 \newcommand{\jaistLab}[1]{\renewcommand{\@jaistLab}{#1}}
-\newcommand{\jaistMainExaminer}[1]{\renewcommand{\@jaistMainExaminer}{#1}}
-\newcommand{\jaistExaminers}[1]{\renewcommand{\@jaistExaminers}{#1}}
 \newcommand{\jaistDivision}[1]{\renewcommand{\@jaistDivision}{#1}}
 \newcommand{\jaistUniversity}[1]{\renewcommand{\@jaistUniversity}{#1}}
 \newcommand{\jaistField}[1]{\renewcommand{\@jaistField}{#1}}
@@ -519,26 +503,12 @@
       \vspace*{\fill}%
       {\LARGE\bfseries \@jaistTitle\par}%
       \vspace*{\fill}%
-      {\large \jaistIfCoverID{\@jaistStudentID\quad}{}\@jaistAuthor\par}%
+      {\large \@jaistAuthor\par}%
       \vspace*{\fill}%
       \jaistIfPhD{%
-        \jaistIfExaminers{%
-          \begin{tabular}{rl}%
-            Supervisor : & \@jaistSupervisor\\%
-            Main Examiner : & \@jaistMainExaminer\\%
-            Examiners : & \begin{tabular}[t]{@{}l@{}}\@jaistExaminers\end{tabular}\\%
-          \end{tabular}\par%
-        }{%
-          {\large Supervisor : \@jaistSupervisor\par}%
-        }%
+        {\large Supervisor : \@jaistSupervisor\par}%
       }{%
-        \begin{tabular}{rl}%
-          Supervisor & \@jaistSupervisorFull\\%
-          \jaistIfExaminers{%
-            Main Examiner & \@jaistMainExaminer\\%
-            Examiners & \begin{tabular}[t]{@{}l@{}}\@jaistExaminers\end{tabular}\\%
-          }{}%
-        \end{tabular}\par%
+        {\large Supervisor\quad \@jaistSupervisorFull\par}%
       }%
       \vspace*{\fill}%
       {\large
