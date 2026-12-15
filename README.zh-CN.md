@@ -33,8 +33,11 @@ JAIST 非官方学位论文 LaTeX 模板。
 
 对照 [JAIST 官方模板](https://www.jaist.ac.jp/education/degree-private/documents.html) 与学位申请要项（硕士：[英文](https://www.jaist.ac.jp/education/degree-private/data/m.as-guide-e.pdf) / [日文](https://www.jaist.ac.jp/education/degree-private/data/m.as-guide.pdf)；博士：[英文](https://www.jaist.ac.jp/education/degree-private/data/d.as-guide-e.pdf) / [日文](https://www.jaist.ac.jp/education/degree-private/data/d.as-guide.pdf)），本模板保留官方封面结构与装订顺序，同时省去常见折腾：
 
-- 四套压缩包上传 Overleaf 或本地直接出 PDF，0 警告。
-- 硕博分包，一行切换单双面、草稿模式与协同教育项目声明。
-- 分章目录结构，Overleaf 打开 `main.tex` 可直接用左侧大纲跳章节，本地编辑器支持子文件直接编译与跳转。
-- 参考文献与 `[P1]` 个人发表列表按类别自动生成，主论文与公听会概要同步。
-- 自动输出 PDF/A-2b（TeX Live 2025+ / Overleaf），带书签、自动交叉引用及图表、公式、伪代码、代码高亮与缩写表示例。
+- 上传 Overleaf 或本地直接出 PDF，0 警告，在 TeX Live 2025+ 与 Overleaf 上自动输出 PDF/A-2b。
+- 硕博分包（博士包含 1 页英文要旨与公听会概要），一行切换课题研究报告、双面装订、草稿模式与协同教育项目声明。
+- 分章目录结构，在 Overleaf 打开 `main.tex` 可用左侧大纲跳章节，本地编辑器支持任意子文件直接编译与跳转。
+- 自动生成 IEEE 格式参考文献与按类别分组的 `[P1]` 个人发表列表，博士主论文与公听会概要共享同一份文件。
+- 内置 PDF 书签、图表章节公式自动交叉引用，以及无条目时自动隐藏的缩写表与符号表。
+- 示例章节直接覆盖图片、子图、三线表、公式、定理、伪代码与代码高亮的常用写法。
+
+本项目受 [linwest/JAISTthesisLaTeX](https://github.com/linwest/JAISTthesisLaTeX) 启发，结合新版 TeX Live、Overleaf 与现行 JAIST 学位申请要项进行了更新与完善。

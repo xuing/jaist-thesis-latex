@@ -33,8 +33,11 @@ JAIST 向けの非公式学位論文 LaTeX テンプレートです。
 
 [JAIST 公式テンプレート](https://www.jaist.ac.jp/education/degree-private/documents.html) と学位申請要項（修士：[英語](https://www.jaist.ac.jp/education/degree-private/data/m.as-guide-e.pdf) / [日本語](https://www.jaist.ac.jp/education/degree-private/data/m.as-guide.pdf)、博士：[英語](https://www.jaist.ac.jp/education/degree-private/data/d.as-guide-e.pdf) / [日本語](https://www.jaist.ac.jp/education/degree-private/data/d.as-guide.pdf)）に沿った表紙構成と製本順序を保ちながら、執筆時の手間を減らしています。
 
-- 4 つの ZIP はいずれも Overleaf・ローカル環境でそのまま警告ゼロでビルドできます。
-- 修士・博士別パッケージに加え、両面印刷・草稿モード・協働教育プログラム注記を 1 行で切り替えられます。
+- Overleaf・ローカル環境のいずれでもそのまま警告ゼロでビルドでき、TeX Live 2025+ と Overleaf では PDF/A-2b を自動出力します。
+- 修士・博士別パッケージ（博士版は 1 ページ英文要旨・公聴会用概要を同梱）に加え、課題研究報告書・両面印刷・草稿モード・協働教育プログラム注記を 1 行で切り替えられます。
 - 章ごとに分割した構成で、`main.tex` から Overleaf のアウトライン移動やエディタの SyncTeX ジャンプが使えます。
-- 参考文献と種別ごとの `[P1]` 研究業績一覧を自動生成し、本論文と公聴会用概要で共有できます。
-- PDF/A-2b 出力（TeX Live 2025+ / Overleaf）、しおり、自動相互参照に加え、図表・数式・アルゴリズム・コード・略語一覧の例を収録しています。
+- IEEE 形式の参考文献と種別ごとの `[P1]` 研究業績一覧を自動生成し、博士論文と公聴会用概要で共有できます。
+- PDF しおり、図表・章節・数式の自動相互参照に加え、未使用時は自動で隠れる略語表・記号表を備えています。
+- 図・サブ図・表・数式・定理・アルゴリズム・ソースコードの実例をそのままコピーして使えます。
+
+本プロジェクトは [linwest/JAISTthesisLaTeX](https://github.com/linwest/JAISTthesisLaTeX) に着想を得て、最新の TeX Live・Overleaf および現行の JAIST 学位申請要項に合わせて更新・改良したものです。

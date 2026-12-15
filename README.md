@@ -33,8 +33,11 @@ For a Research Project Report, change `degree=msc` to `degree=rp` in `main.tex`.
 
 Built around the [official JAIST templates](https://www.jaist.ac.jp/education/degree-private/documents.html) and Degree Application Guides (Master's: [EN](https://www.jaist.ac.jp/education/degree-private/data/m.as-guide-e.pdf) / [JA](https://www.jaist.ac.jp/education/degree-private/data/m.as-guide.pdf); PhD: [EN](https://www.jaist.ac.jp/education/degree-private/data/d.as-guide-e.pdf) / [JA](https://www.jaist.ac.jp/education/degree-private/data/d.as-guide.pdf)), this repo keeps the official cover structure and front-matter order while saving setup work:
 
-- Every zip compiles cleanly on Overleaf and local TeX Live with 0 warnings.
-- Separate Master's and PhD zips, with one-line switches for two-sided print, draft mode, and Collaborative Education Program notices.
-- Multi-file chapter layout with Overleaf File Outline support from `main.tex` and IDE jump-to-PDF from any chapter file.
-- Automatic IEEE bibliography and grouped `[P1]` publication list shared between the thesis and hearing abstract.
-- Submission-ready PDF/A-2b output (TeX Live 2025+ / Overleaf) with bookmarks, automatic cross-references, and examples for figures, tables, math, algorithms, code, and glossaries.
+- Compiles out of the box on Overleaf and local TeX Live with 0 warnings (PDF/A-2b on TeX Live 2025+ and Overleaf).
+- Separate Master's and PhD zips (including the PhD 1-page English abstract and formal hearing abstract), with one-line switches for Research Project reports, two-sided print, draft mode, and Collaborative Education Program notices.
+- Multi-file chapter layout with Overleaf outline navigation from `main.tex` and editor jump-to-PDF from any chapter file.
+- Automatic IEEE bibliography and grouped `[P1]` publication list shared between the thesis and PhD hearing abstract.
+- Clickable PDF bookmarks, automatic cross-references for figures/tables/chapters/equations, and abbreviation/symbol lists that hide cleanly when unused.
+- Ready-to-copy examples for figures, subfigures, tables, equations, theorems, algorithms, and code listings.
+
+Inspired by [linwest/JAISTthesisLaTeX](https://github.com/linwest/JAISTthesisLaTeX), and updated for modern TeX Live, Overleaf, and current JAIST guidelines.
