@@ -507,7 +507,7 @@
     }%
   }%
 }{%
-  \AtBeginDocument{\renewcommand{\TODO}[1]{}}%
+  \AtBeginDocument{\renewcommand{\TODO}[1]{\ClassWarning{jaist-thesis-ja}{Unresolved \string\TODO\space in final mode: #1}}}%
 }
 
 \AtBeginDocument{%
@@ -708,14 +708,47 @@
   \printbibliography[heading=bibliography,title={\bibname}]%
 }
 
+\defbibcheck{jaistpubjournal}{\ifkeyword{journal}{}{\skipentry}}
+\defbibcheck{jaistpubinternational}{\ifkeyword{international}{}{\skipentry}}
+\defbibcheck{jaistpubdomestic}{\ifkeyword{domestic}{}{\skipentry}}
+\defbibcheck{jaistpubother}{%
+  \ifkeyword{journal}{\skipentry}{%
+    \ifkeyword{international}{\skipentry}{%
+      \ifkeyword{domestic}{\skipentry}{}%
+    }%
+  }%
+}
+\AtDataInput{%
+  \ifkeyword{journal}{\csgdef{jaist@pub@journal@\the\c@refsection}{}}{}%
+  \ifkeyword{international}{\csgdef{jaist@pub@international@\the\c@refsection}{}}{}%
+  \ifkeyword{domestic}{\csgdef{jaist@pub@domestic@\the\c@refsection}{}}{}%
+  \ifkeyword{journal}{}{%
+    \ifkeyword{international}{}{%
+      \ifkeyword{domestic}{}{\csgdef{jaist@pub@other@\the\c@refsection}{}}%
+    }%
+  }%
+}
+\newbool{jaist@pubstarted}
+\newcommand{\@jaistPrintPubGroup}[2]{%
+  \ifcsdef{jaist@pub@#1@\the\c@refsection}{%
+    \ifbool{jaist@pubstarted}{%
+      \printbibliography[heading=subbibliography,title={#2},check=jaistpub#1,resetnumbers=false]%
+    }{%
+      \printbibliography[heading=subbibliography,title={#2},check=jaistpub#1,resetnumbers=true]%
+      \booltrue{jaist@pubstarted}%
+    }%
+  }{}%
+}
+
 \newcommand{\@jaistPrintPublications}[1]{%
   \begin{refsection}[#1]%
     \begin{refcontext}[labelprefix=P]%
       \nocite{*}%
-      \printbibliography[heading=subbibliography,title={学術論文（査読あり）},keyword=journal]%
-      \printbibliography[heading=subbibliography,title={国際会議（査読あり）},keyword=international,resetnumbers=false]%
-      \printbibliography[heading=subbibliography,title={国内学会・シンポジウム},keyword=domestic,resetnumbers=false]%
-      \printbibliography[heading=subbibliography,title={その他の業績},notkeyword=journal,notkeyword=international,notkeyword=domestic,resetnumbers=false]%
+      \boolfalse{jaist@pubstarted}%
+      \@jaistPrintPubGroup{journal}{学術論文（査読あり）}%
+      \@jaistPrintPubGroup{international}{国際会議（査読あり）}%
+      \@jaistPrintPubGroup{domestic}{国内学会・シンポジウム}%
+      \@jaistPrintPubGroup{other}{その他の業績}%
     \end{refcontext}%
   \end{refsection}%
 }

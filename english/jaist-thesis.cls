@@ -479,7 +479,7 @@
     }%
   }%
 }{%
-  \AtBeginDocument{\renewcommand{\TODO}[1]{}}%
+  \AtBeginDocument{\renewcommand{\TODO}[1]{\ClassWarning{jaist-thesis}{Unresolved \string\TODO\space in final mode: #1}}}%
 }
 
 \AtBeginDocument{%
@@ -683,14 +683,47 @@
   \printbibliography[heading=bibliography,title={\bibname}]%
 }
 
+\defbibcheck{jaistpubjournal}{\ifkeyword{journal}{}{\skipentry}}
+\defbibcheck{jaistpubinternational}{\ifkeyword{international}{}{\skipentry}}
+\defbibcheck{jaistpubdomestic}{\ifkeyword{domestic}{}{\skipentry}}
+\defbibcheck{jaistpubother}{%
+  \ifkeyword{journal}{\skipentry}{%
+    \ifkeyword{international}{\skipentry}{%
+      \ifkeyword{domestic}{\skipentry}{}%
+    }%
+  }%
+}
+\AtDataInput{%
+  \ifkeyword{journal}{\csgdef{jaist@pub@journal@\the\c@refsection}{}}{}%
+  \ifkeyword{international}{\csgdef{jaist@pub@international@\the\c@refsection}{}}{}%
+  \ifkeyword{domestic}{\csgdef{jaist@pub@domestic@\the\c@refsection}{}}{}%
+  \ifkeyword{journal}{}{%
+    \ifkeyword{international}{}{%
+      \ifkeyword{domestic}{}{\csgdef{jaist@pub@other@\the\c@refsection}{}}%
+    }%
+  }%
+}
+\newbool{jaist@pubstarted}
+\newcommand{\@jaistPrintPubGroup}[2]{%
+  \ifcsdef{jaist@pub@#1@\the\c@refsection}{%
+    \ifbool{jaist@pubstarted}{%
+      \printbibliography[heading=subbibliography,title={#2},check=jaistpub#1,resetnumbers=false]%
+    }{%
+      \printbibliography[heading=subbibliography,title={#2},check=jaistpub#1,resetnumbers=true]%
+      \booltrue{jaist@pubstarted}%
+    }%
+  }{}%
+}
+
 \newcommand{\@jaistPrintPublications}[1]{%
   \begin{refsection}[#1]%
     \begin{refcontext}[labelprefix=P]%
       \nocite{*}%
-      \printbibliography[heading=subbibliography,title={Journal Articles (Peer-Reviewed)},keyword=journal]%
-      \printbibliography[heading=subbibliography,title={International Conferences (Peer-Reviewed)},keyword=international,resetnumbers=false]%
-      \printbibliography[heading=subbibliography,title={Domestic Conferences and Symposia},keyword=domestic,resetnumbers=false]%
-      \printbibliography[heading=subbibliography,title={Other Publications},notkeyword=journal,notkeyword=international,notkeyword=domestic,resetnumbers=false]%
+      \boolfalse{jaist@pubstarted}%
+      \@jaistPrintPubGroup{journal}{Journal Articles (Peer-Reviewed)}%
+      \@jaistPrintPubGroup{international}{International Conferences (Peer-Reviewed)}%
+      \@jaistPrintPubGroup{domestic}{Domestic Conferences and Symposia}%
+      \@jaistPrintPubGroup{other}{Other Publications}%
     \end{refcontext}%
   \end{refsection}%
 }

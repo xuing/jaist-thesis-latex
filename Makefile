@@ -66,6 +66,16 @@ specs = [
                     "%%   degree=msc | rp               (Master's Thesis / Research Project)",
                 ),
             ],
+            "metadata.tex": [
+                ("\\jaistStudentID{0000000}\n", ""),
+                ("\\jaistLab{Your Laboratory Name}\n", ""),
+                (
+                    "% Optional: uncomment if enrolled in a Collaborative Education Program",
+                    "% Optional: printed on the cover only when `coverid=true` in main.tex\n"
+                    "% \\jaistStudentID{0000000}\n\n"
+                    "% Optional: uncomment if enrolled in a Collaborative Education Program",
+                ),
+            ],
             "chapters/00_abstract.tex": [
                 (
                     "%% Shared by main.tex and phd-abstract.tex — keep this file self-contained\n"
@@ -75,7 +85,11 @@ specs = [
                 (abstract_both, abstract_master),
             ],
         },
-        {"main.tex": ("degree=msc,", "phd"), "chapters/00_abstract.tex": ("master's thesis", "doctoral dissertation")},
+        {
+            "main.tex": ("degree=msc,", ("phd",)),
+            "metadata.tex": ("\\jaistTitle{", ("\\jaistLab{",)),
+            "chapters/00_abstract.tex": ("master's thesis", ("doctoral dissertation",)),
+        },
     ),
     (
         "jaist-thesis-en-phd.zip", Path("english"), ["jaist-thesis.cls"] + common + phd_extra,
@@ -86,7 +100,7 @@ specs = [
             ],
             "chapters/00_abstract.tex": [(abstract_both, abstract_phd)],
         },
-        {"main.tex": ("degree=phd,", "degree=msc"), "chapters/00_abstract.tex": ("doctoral dissertation", "master's thesis")},
+        {"main.tex": ("degree=phd,", ("degree=msc",)), "chapters/00_abstract.tex": ("doctoral dissertation", ("master's thesis",))},
     ),
     (
         "jaist-thesis-ja-master.zip", Path("japanese"), ["jaist-thesis-ja.cls"] + common,
@@ -97,7 +111,23 @@ specs = [
                     "%%   degree=msc | rp               （修士論文 / 課題研究報告書）",
                 ),
             ],
-            "metadata.tex": [("（博士論文は5語以上必須）", "")],
+            "metadata.tex": [
+                ("\\jaistStudentID{0000000}\n", ""),
+                ("\\jaistLab{○○研究室}\n", ""),
+                (
+                    "% 英文要旨（Abstract）用の英語表記・キーワード（博士論文は5語以上必須）\n"
+                    "\\jaistTitleEn{Your Thesis Title Goes Here}\n"
+                    "\\jaistAuthorEn{Your Full Name}\n"
+                    "\\jaistDivisionEn{Division of Advanced Science and Technology}\n",
+                    "% 英文要旨（Abstract）末尾のキーワード\n",
+                ),
+                (
+                    "% 任意：協働教育プログラムの対象学生のみコメントを外してください",
+                    "% 任意：main.tex で coverid=true を指定したときのみ表紙に表示されます\n"
+                    "% \\jaistStudentID{0000000}\n\n"
+                    "% 任意：協働教育プログラムの対象学生のみコメントを外してください",
+                ),
+            ],
             "publications.bib": [
                 ("（\\makejaistpublications および公聴会用概要の第3部で自動出力）", "（\\makejaistpublications で自動出力）"),
                 ("博士学位申請要項 III.7(4) に合わせ、", ""),
@@ -112,10 +142,10 @@ specs = [
             ],
         },
         {
-            "main.tex": ("degree=msc,", "phd"),
-            "metadata.tex": ("英文要旨", "博士論文"),
-            "publications.bib": ("\\makejaistpublications", "博士学位申請要項"),
-            "chapters/00_abstract.tex": ("master's thesis", "doctoral dissertation"),
+            "main.tex": ("degree=msc,", ("phd",)),
+            "metadata.tex": ("\\jaistKeywords{", ("博士論文", "\\jaistLab{", "\\jaistTitleEn{", "\\jaistAuthorEn{", "\\jaistDivisionEn{")),
+            "publications.bib": ("\\makejaistpublications", ("博士学位申請要項",)),
+            "chapters/00_abstract.tex": ("master's thesis", ("doctoral dissertation",)),
         },
     ),
     (
@@ -127,7 +157,7 @@ specs = [
             ],
             "chapters/00_abstract.tex": [(abstract_both, abstract_phd)],
         },
-        {"main.tex": ("degree=phd,", "degree=msc"), "chapters/00_abstract.tex": ("doctoral dissertation", "master's thesis")},
+        {"main.tex": ("degree=phd,", ("degree=msc",)), "chapters/00_abstract.tex": ("doctoral dissertation", ("master's thesis",))},
     ),
 ]
 
@@ -144,8 +174,8 @@ for zip_name, src_dir, files, edits, checks in specs:
                     for old, new in edits[rel]:
                         txt = replace_once(txt, old, new, f"{zip_name}:{rel}")
                     if rel in checks:
-                        must_have, must_not = checks[rel]
-                        if must_have not in txt or must_not in txt:
+                        must_have, must_nots = checks[rel]
+                        if must_have not in txt or any(bad in txt for bad in must_nots):
                             raise RuntimeError(f"Post-transform check failed for {zip_name}:{rel}")
                     raw = txt.encode("utf-8")
                 st = src.stat()

@@ -60,6 +60,8 @@ jobs:
           grep -q '^  degree=msc,' /tmp/zip-ci/en-master/main.tex
           grep -q '^  degree=msc,' /tmp/zip-ci/ja-master/main.tex
           if grep -q 'phd' /tmp/zip-ci/en-master/main.tex /tmp/zip-ci/ja-master/main.tex; then exit 1; fi
+          if grep -q '\\jaistLab' /tmp/zip-ci/en-master/metadata.tex /tmp/zip-ci/ja-master/metadata.tex; then exit 1; fi
+          if grep -q '\\jaistTitleEn\|\\jaistAuthorEn\|\\jaistDivisionEn' /tmp/zip-ci/ja-master/metadata.tex; then exit 1; fi
           grep -q '^  degree=phd,' /tmp/zip-ci/en-phd/main.tex
           grep -q '^  degree=phd,' /tmp/zip-ci/ja-phd/main.tex
           if grep -q 'degree=msc\|degree=rp' /tmp/zip-ci/en-phd/main.tex /tmp/zip-ci/ja-phd/main.tex; then exit 1; fi
