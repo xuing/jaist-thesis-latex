@@ -36,7 +36,6 @@ The [official JAIST LaTeX template](https://www.jaist.ac.jp/education/degree-pri
 This template follows the official cover, page order, and Degree Application Guides (Master's: [EN](https://www.jaist.ac.jp/education/degree-private/data/m.as-guide-e.pdf) / [JA](https://www.jaist.ac.jp/education/degree-private/data/m.as-guide.pdf); PhD: [EN](https://www.jaist.ac.jp/education/degree-private/data/d.as-guide-e.pdf) / [JA](https://www.jaist.ac.jp/education/degree-private/data/d.as-guide.pdf)), and adds:
 
 - Compiles on Overleaf and local TeX Live with 0 warnings, outputting archival PDFs with all fonts embedded.
-- Ships separate Master's and PhD zips, with the PhD 1-page English abstract and formal hearing abstract ready to fill in.
 - Splits your thesis by chapter, with Overleaf outline navigation from `main.tex` and editor jump-to-PDF from any chapter file.
 - Generates IEEE references and a grouped `[P1]` publication list automatically, shared between the PhD thesis and hearing abstract.
 - Includes PDF bookmarks, automatic cross-references, auto-hiding abbreviation/symbol lists, and working examples for figures, tables, math, theorems, algorithms, and code.

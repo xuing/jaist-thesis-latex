@@ -36,7 +36,6 @@ JAIST 向けの非公式学位論文 LaTeX テンプレートです。
 本テンプレートは学位申請要項（修士：[英語](https://www.jaist.ac.jp/education/degree-private/data/m.as-guide-e.pdf) / [日本語](https://www.jaist.ac.jp/education/degree-private/data/m.as-guide.pdf)、博士：[英語](https://www.jaist.ac.jp/education/degree-private/data/d.as-guide-e.pdf) / [日本語](https://www.jaist.ac.jp/education/degree-private/data/d.as-guide.pdf)）に沿って表紙と製本順を揃えたうえで、以下を追加しています。
 
 - Overleaf でもローカルでも警告ゼロでビルドでき、フォント埋め込み済みの保存用 PDF を出力します。
-- 修士・博士でパッケージを分けており、博士版には 1 ページ英文要旨と公聴会用概要も同梱しています。
 - 章ごとにファイルを分割済みで、`main.tex` から Overleaf のアウトライン移動やエディタの SyncTeX ジャンプが使えます。
 - IEEE 形式の参考文献と種別ごとの `[P1]` 研究業績一覧を自動生成し、博士論文と公聴会用概要で 1 つのファイルを共有できます。
 - PDF しおり、自動相互参照、未使用時は自動で隠れる略語表・記号表に加え、図・表・数式・定理・アルゴリズム・コードの実例を収録しています。

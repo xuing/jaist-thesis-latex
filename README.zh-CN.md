@@ -36,7 +36,6 @@ JAIST 非官方学位论文 LaTeX 模板。
 本模板按学位申请要项（硕士：[英文](https://www.jaist.ac.jp/education/degree-private/data/m.as-guide-e.pdf) / [日文](https://www.jaist.ac.jp/education/degree-private/data/m.as-guide.pdf)；博士：[英文](https://www.jaist.ac.jp/education/degree-private/data/d.as-guide-e.pdf) / [日文](https://www.jaist.ac.jp/education/degree-private/data/d.as-guide.pdf)）对齐封面与装订顺序，并补充了：
 
 - 上传 Overleaf 或本地直接编译，0 警告，输出字体全部嵌入的归档 PDF。
-- 硕博分包，博士版直接带齐 1 页英文要旨和公听会概要。
 - 按章拆分文件，Overleaf 从 `main.tex` 可用左侧大纲跳章节，本地编辑器支持任意子文件编译与正反向跳转。
 - 自动生成 IEEE 参考文献和按类别分组的 `[P1]` 个人发表列表，博士主论文与公听会概要改一份就行。
 - 配好了 PDF 书签、自动交叉引用、没用到自动隐藏的缩写/符号表，以及图、表、公式、定理、伪代码、代码高亮示例。
