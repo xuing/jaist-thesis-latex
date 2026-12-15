@@ -1,0 +1,542 @@
+%% jaist-thesis.cls — Unofficial English JAIST Thesis & Dissertation Class
+%% Options:
+%%   degree=msc|rp|phd           (default: msc)
+%%   layout=oneside|twoside      (default: oneside)
+%%   bindingoffset=<dim>         (default: 5mm when twoside, 0mm when oneside)
+%%   coverid=false|true          (default: false; hides student ID on public cover)
+%%   examiners=false|true        (default: false; optional committee block on cover)
+%%   status=final|draft          (default: final; adds top DRAFT banner and colored links)
+%%   colorlinks=false|true       (default: false; print-safe black links)
+
+\NeedsTeXFormat{LaTeX2e}[2022-06-01]
+\ProvidesClass{jaist-thesis}[2026/04/19 v1.0.0 JAIST Thesis Class]
+
+% Enable PDF/A-2b archival metadata on TeX Live 2025.06+ / 2026
+\IfFileExists{pdfmanagement.sty}{%
+  \RequirePackage{pdfmanagement}%
+  \SetKeys[document/metadata]{pdfstandard=a-2b,lang=en}%
+}{}
+
+\ExplSyntaxOn
+\tl_new:N   \g__jaist_degree_tl
+\tl_new:N   \g__jaist_layout_tl
+\tl_new:N   \g__jaist_binding_tl
+\bool_new:N \g__jaist_coverid_bool
+\bool_new:N \g__jaist_examiners_bool
+\bool_new:N \g__jaist_draft_bool
+\bool_new:N \g__jaist_colorlinks_bool
+
+\tl_gset:Nn \g__jaist_degree_tl  { msc }
+\tl_gset:Nn \g__jaist_layout_tl  { oneside }
+\tl_gset:Nn \g__jaist_binding_tl { auto }
+
+\DeclareKeys[jaist-thesis]
+  {
+    degree .choices:nn = { msc, rp, phd }
+      { \tl_gset_eq:NN \g__jaist_degree_tl \l_keys_choice_tl },
+    layout .choices:nn = { oneside, twoside }
+      { \tl_gset_eq:NN \g__jaist_layout_tl \l_keys_choice_tl },
+    bindingoffset .tl_gset:N = \g__jaist_binding_tl,
+    coverid .bool_gset:N = \g__jaist_coverid_bool,
+    coverid .default:n = true,
+    examiners .bool_gset:N = \g__jaist_examiners_bool,
+    examiners .default:n = true,
+    status .choices:nn = { final, draft }
+      {
+        \str_if_eq:VnTF \l_keys_choice_tl { draft }
+          { \bool_gset_true:N \g__jaist_draft_bool }
+          { \bool_gset_false:N \g__jaist_draft_bool }
+      },
+    draft .bool_gset:N = \g__jaist_draft_bool,
+    draft .default:n = true,
+    colorlinks .bool_gset:N = \g__jaist_colorlinks_bool,
+    colorlinks .default:n = true,
+  }
+\ProcessKeyOptions[jaist-thesis]
+
+\NewDocumentCommand{\jaistIfTwoside}{+m+m}
+  { \str_if_eq:VnTF \g__jaist_layout_tl { twoside } { #1 } { #2 } }
+\NewDocumentCommand{\jaistIfPhD}{+m+m}
+  { \str_if_eq:VnTF \g__jaist_degree_tl { phd } { #1 } { #2 } }
+\NewDocumentCommand{\jaistIfCoverID}{+m+m}
+  { \bool_if:NTF \g__jaist_coverid_bool { #1 } { #2 } }
+\NewDocumentCommand{\jaistIfExaminers}{+m+m}
+  { \bool_if:NTF \g__jaist_examiners_bool { #1 } { #2 } }
+\NewDocumentCommand{\jaistIfDraft}{+m+m}
+  { \bool_if:NTF \g__jaist_draft_bool { #1 } { #2 } }
+\NewDocumentCommand{\jaistIfColorLinks}{+m+m}
+  { \bool_if:NTF \g__jaist_colorlinks_bool { #1 } { #2 } }
+
+\NewDocumentCommand{\jaistBindingOffset}{}
+  {
+    \str_if_eq:VnTF \g__jaist_binding_tl { auto }
+      { \str_if_eq:VnTF \g__jaist_layout_tl { twoside } { 5mm } { 0mm } }
+      { \tl_use:N \g__jaist_binding_tl }
+  }
+
+\NewExpandableDocumentCommand{\jaistDegreeLabel}{}
+  {
+    \str_case:Vn \g__jaist_degree_tl
+      {
+        { msc } { Master's~Thesis }
+        { rp  } { Master's~Research~Project~Report }
+        { phd } { Doctoral~Dissertation }
+      }
+  }
+\ExplSyntaxOff
+
+% ============================================================================
+% 1. Base Class, Fonts & Page Geometry
+% ============================================================================
+\RequirePackage{iftex}
+\jaistIfTwoside{%
+  \LoadClass[12pt,a4paper,twoside,openright]{report}%
+}{%
+  \LoadClass[12pt,a4paper,oneside]{report}%
+}
+
+\ifluatex
+  \RequirePackage{fontspec}
+  \setmonofont{Latin Modern Mono}[BoldFont=lmmonolt10-bold.otf]
+\else
+  \RequirePackage[T1]{fontenc}
+  \RequirePackage{lmodern}
+\fi
+
+\jaistIfTwoside{%
+  \RequirePackage[
+    a4paper,
+    top=30mm,
+    bottom=30mm,
+    inner=30mm,
+    outer=25mm,
+    bindingoffset=\jaistBindingOffset,
+    headheight=15pt,
+    headsep=18pt,
+    footskip=26pt,
+  ]{geometry}
+  \RequirePackage{emptypage}
+}{%
+  \RequirePackage[
+    a4paper,
+    top=30mm,
+    bottom=30mm,
+    left=30mm,
+    right=30mm,
+    headheight=15pt,
+    headsep=18pt,
+    footskip=26pt,
+  ]{geometry}
+}
+\RequirePackage{setspace}
+\setstretch{1.2}
+
+% ============================================================================
+% 2. Metadata Defaults & Setters (override in metadata.tex)
+% ============================================================================
+\newcommand{\@jaistTitle}{Your Thesis Title}
+\newcommand{\@jaistAuthor}{Your Full Name}
+\newcommand{\@jaistStudentID}{0000000}
+\newcommand{\@jaistSupervisor}{Supervisor Name}
+\newcommand{\@jaistSupervisorTitle}{}
+\newcommand{\@jaistMainExaminer}{Main Examiner Name}
+\newcommand{\@jaistExaminers}{}
+\newcommand{\@jaistDivision}{Division of Advanced Science and Technology}
+\newcommand{\@jaistUniversity}{Japan Advanced Institute of Science and Technology}
+\newcommand{\@jaistField}{Your Field of Study}
+\newcommand{\@jaistDate}{Month, Year}
+\newcommand{\@jaistKeywords}{}
+\newcommand{\@jaistCollabUniv}{}
+
+\newcommand{\jaistTitle}[1]{\renewcommand{\@jaistTitle}{#1}}
+\newcommand{\jaistAuthor}[1]{\renewcommand{\@jaistAuthor}{#1}}
+\newcommand{\jaistStudentID}[1]{\renewcommand{\@jaistStudentID}{#1}}
+\newcommand{\jaistSupervisor}[1]{\renewcommand{\@jaistSupervisor}{#1}}
+\newcommand{\jaistSupervisorTitle}[1]{\renewcommand{\@jaistSupervisorTitle}{#1}}
+\newcommand{\jaistMainExaminer}[1]{\renewcommand{\@jaistMainExaminer}{#1}}
+\newcommand{\jaistExaminers}[1]{\renewcommand{\@jaistExaminers}{#1}}
+\newcommand{\jaistDivision}[1]{\renewcommand{\@jaistDivision}{#1}}
+\newcommand{\jaistUniversity}[1]{\renewcommand{\@jaistUniversity}{#1}}
+\newcommand{\jaistField}[1]{\renewcommand{\@jaistField}{#1}}
+\newcommand{\jaistDate}[1]{\renewcommand{\@jaistDate}{#1}}
+\newcommand{\jaistKeywords}[1]{\renewcommand{\@jaistKeywords}{#1}}
+\newcommand{\jaistCollabUniv}[1]{\renewcommand{\@jaistCollabUniv}{#1}}
+
+\newcommand{\@jaistSupervisorFull}{%
+  \ifdefempty{\@jaistSupervisorTitle}{%
+    \@jaistSupervisor
+  }{%
+    \@jaistSupervisorTitle\ \@jaistSupervisor
+  }%
+}
+
+% ============================================================================
+% 3. Core Packages (Math, Tables, Figures, Listings, BibLaTeX, Links, Glossary)
+% ============================================================================
+\RequirePackage{etoolbox}
+\RequirePackage[table,svgnames]{xcolor}
+\PassOptionsToPackage{final}{graphicx}
+
+\RequirePackage{amsmath}
+\RequirePackage{mathtools}
+\RequirePackage{amsthm}
+\ifluatex
+  \RequirePackage[warnings-off={mathtools-colon,mathtools-overbracket}]{unicode-math}
+  \setmathfont{Latin Modern Math}
+  \newcommand{\Eval}[1]{\lBrack #1 \rBrack}
+\else
+  \RequirePackage{amssymb}
+  \RequirePackage[only,llbracket,rrbracket]{stmaryrd}
+  \SetSymbolFont{stmry}{bold}{U}{stmry}{m}{n}
+  \newcommand{\Eval}[1]{\llbracket #1 \rrbracket}
+\fi
+
+\newcommand{\cmark}{\ensuremath{\checkmark}}
+\newcommand{\pmark}{\ensuremath{\triangle}}
+\newcommand{\xmark}{\ensuremath{\times}}
+\newcommand{\TODO}[1]{\textcolor{red}{\textbf{[TODO: #1]}}}
+
+\RequirePackage{graphicx}
+\RequirePackage{booktabs}
+\RequirePackage{multirow}
+\RequirePackage{array}
+\RequirePackage{tabularx}
+\RequirePackage{longtable}
+\RequirePackage[labelfont=bf,font=small]{caption}
+\RequirePackage{subcaption}
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc}
+
+\RequirePackage{siunitx}
+\sisetup{
+  mode=text,
+  detect-weight=true,
+  detect-family=true,
+  detect-shape=true,
+  table-alignment-mode=format,
+  table-number-alignment=center,
+  per-mode=symbol,
+  group-separator={,},
+  group-minimum-digits=4,
+}
+
+\RequirePackage{enumitem}
+\RequirePackage[chapter]{algorithm}
+\RequirePackage{algpseudocode}
+
+\RequirePackage{listings}
+\RequirePackage{upquote}
+\definecolor{jaistCodeBg}{RGB}{248,249,251}
+\definecolor{jaistCodeFrame}{RGB}{214,220,229}
+\definecolor{jaistCodeKw}{RGB}{20,76,148}
+\definecolor{jaistCodeCom}{RGB}{92,108,124}
+\definecolor{jaistCodeStr}{RGB}{152,44,44}
+\lstdefinestyle{jaistcode}{
+  backgroundcolor=\color{jaistCodeBg},
+  frame=single,
+  rulecolor=\color{jaistCodeFrame},
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{jaistCodeKw}\bfseries,
+  commentstyle=\color{jaistCodeCom}\itshape,
+  stringstyle=\color{jaistCodeStr},
+  numbers=left,
+  numberstyle=\tiny\color{jaistCodeCom},
+  numbersep=8pt,
+  breaklines=true,
+  breakatwhitespace=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  tabsize=2,
+  captionpos=b,
+  xleftmargin=1.8em,
+  framexleftmargin=1.4em,
+}
+\lstset{style=jaistcode}
+\renewcommand{\lstlistingname}{Listing}
+
+\RequirePackage{microtype}
+\RequirePackage{csquotes}
+\RequirePackage{xurl}
+\RequirePackage[
+  backend=biber,
+  style=ieee,
+  citestyle=numeric-comp,
+  sorting=none,
+  defernumbers=true,
+  maxbibnames=6,
+  isbn=false,
+  eprint=true,
+  doi=true,
+  url=true,
+]{biblatex}
+\setcounter{biburlnumpenalty}{9000}
+\setcounter{biburlucpenalty}{8000}
+\setcounter{biburllcpenalty}{8000}
+\providecommand{\bibname}{}
+\renewcommand{\bibname}{References}
+\DefineBibliographyStrings{english}{bibliography={References},references={References}}
+
+\RequirePackage[final,unicode=true,pdfusetitle,colorlinks=true]{hyperref}
+\RequirePackage{bookmark}
+\bookmarksetup{numbered,open,openlevel=1}
+
+\renewcommand*{\theHalgorithm}{\thechapter.\arabic{algorithm}}
+\AtBeginDocument{%
+  \@ifundefined{theHlstlisting}{}{%
+    \renewcommand*{\theHlstlisting}{\thechapter.\arabic{lstlisting}}%
+  }%
+}
+
+\RequirePackage{zref-clever}
+\zcsetup{lang=english,cap=true,abbrev=false}
+\zcRefTypeSetup{algorithm}{Name-sg=Algorithm,Name-pl=Algorithms}
+\zcRefTypeSetup{listing}{Name-sg=Listing,Name-pl=Listings}
+\zcRefTypeSetup{definition}{Name-sg=Definition,Name-pl=Definitions}
+\zcRefTypeSetup{property}{Name-sg=Property,Name-pl=Properties}
+\zcRefTypeSetup{theorem}{Name-sg=Theorem,Name-pl=Theorems}
+\zcRefTypeSetup{lemma}{Name-sg=Lemma,Name-pl=Lemmas}
+\zcRefTypeSetup{proposition}{Name-sg=Proposition,Name-pl=Propositions}
+\zcRefTypeSetup{corollary}{Name-sg=Corollary,Name-pl=Corollaries}
+\zcRefTypeSetup{example}{Name-sg=Example,Name-pl=Examples}
+\zcRefTypeSetup{remark}{Name-sg=Remark,Name-pl=Remarks}
+
+\RequirePackage[
+  nomain,
+  abbreviations,
+  symbols,
+  nonumberlist,
+  nogroupskip,
+  toc=true,
+  section=chapter,
+]{glossaries-extra}
+\setabbreviationstyle{long-short}
+\newglossarystyle{jaistlist}{
+  \setglossarystyle{long}
+  \renewenvironment{theglossary}%
+    {\begin{longtable}[l]{@{}p{0.18\textwidth}p{0.78\textwidth}@{}}}%
+    {\end{longtable}}%
+  \renewcommand*{\glossaryheader}{}%
+  \renewcommand*{\glsgroupheading}[1]{}%
+  \renewcommand*{\glossentry}[2]{%
+    \glsentryitem{##1}\glstarget{##1}{\textbf{\glossentryname{##1}}} &
+    \glossentrydesc{##1}\glspostdescription\space ##2\tabularnewline
+  }%
+  \renewcommand*{\glsgroupskip}{}%
+}
+\setglossarystyle{jaistlist}
+\makenoidxglossaries
+
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[chapter]
+\newtheorem{example}{Example}[chapter]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[chapter]
+\newtheorem{lemma}{Lemma}[chapter]
+\newtheorem{proposition}{Proposition}[chapter]
+\newtheorem{property}{Property}[chapter]
+\newtheorem{corollary}{Corollary}[chapter]
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}[chapter]
+
+% ============================================================================
+% 4. Headers, Draft Banner & PDF Metadata
+% ============================================================================
+\RequirePackage{fancyhdr}
+\fancypagestyle{jaistmain}{%
+  \fancyhf{}%
+  \jaistIfTwoside{%
+    \fancyhead[LE]{\small\nouppercase{\leftmark}}%
+    \fancyhead[RO]{\small\nouppercase{\rightmark}}%
+  }{%
+    \fancyhead[R]{\small\nouppercase{\leftmark}}%
+  }%
+  \fancyfoot[C]{\thepage}%
+  \renewcommand{\headrulewidth}{0.4pt}%
+  \renewcommand{\footrulewidth}{0pt}%
+}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \fancyfoot[C]{\thepage}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \renewcommand{\footrulewidth}{0pt}%
+}
+\pagestyle{jaistmain}
+
+\jaistIfDraft{%
+  \definecolor{jaistDraftColor}{RGB}{185,55,55}
+  \AddToHook{shipout/background}[jaist/draft]{%
+    \put(0.5\paperwidth,-12mm){%
+      \makebox(0,0)[c]{\sffamily\bfseries\footnotesize\color{jaistDraftColor}%
+        DRAFT — COMPILED \today}%
+    }%
+  }%
+}{%
+  \AtBeginDocument{\renewcommand{\TODO}[1]{}}%
+}
+
+\AtBeginDocument{%
+  \hypersetup{
+    pdftitle={\@jaistTitle},
+    pdfauthor={\@jaistAuthor},
+    pdfsubject={\@jaistUniversity, \@jaistDivision\ — \jaistDegreeLabel},
+    pdfkeywords={\@jaistKeywords},
+  }%
+  \jaistIfColorLinks{%
+    \hypersetup{linkcolor=NavyBlue,citecolor=DarkGreen,urlcolor=MidnightBlue}%
+  }{%
+    \jaistIfDraft{%
+      \hypersetup{linkcolor=NavyBlue,citecolor=DarkGreen,urlcolor=MidnightBlue}%
+    }{%
+      \hypersetup{linkcolor=black,citecolor=black,urlcolor=black}%
+    }%
+  }%
+}
+
+% ============================================================================
+% 5. Cover Page & Document Structure Helpers
+% ============================================================================
+\newcommand{\@jaistClearPage}{\jaistIfTwoside{\cleardoublepage}{\clearpage}}
+
+\newcommand{\makejaistcover}{%
+  \pagenumbering{Alph}%
+  \begin{titlepage}%
+    \thispagestyle{empty}%
+    \begin{center}%
+      \vspace*{\fill}%
+      {\large \jaistDegreeLabel\par}%
+      \vspace*{\fill}%
+      {\LARGE\bfseries \@jaistTitle\par}%
+      \vspace*{\fill}%
+      {\large \jaistIfCoverID{\@jaistStudentID\quad}{}\@jaistAuthor\par}%
+      \vspace*{\fill}%
+      \begin{tabular}{rl}%
+        Supervisor & \jaistIfPhD{\@jaistSupervisor}{\@jaistSupervisorFull}\\%
+        \jaistIfExaminers{%
+          Main Examiner & \@jaistMainExaminer\\%
+          Examiners & \begin{tabular}[t]{@{}l@{}}\@jaistExaminers\end{tabular}\\%
+        }{}%
+      \end{tabular}\par%
+      \vspace*{\fill}%
+      {\large
+        \@jaistDivision\\
+        \@jaistUniversity\\
+        \jaistIfPhD{\@jaistField}{(\@jaistField)}\par
+      }%
+      \vspace*{\fill}%
+      {\large \@jaistDate\par}%
+      \vspace*{\fill}%
+    \end{center}%
+  \end{titlepage}%
+  \pagenumbering{roman}%
+  \setcounter{page}{1}%
+  \pagestyle{plain}%
+}
+
+\newcommand{\jaistchapterstar}[1]{%
+  \@jaistClearPage
+  \phantomsection
+  \addcontentsline{toc}{chapter}{#1}%
+  \chapter*{#1}%
+  \markboth{#1}{#1}%
+}
+
+\newcommand{\makejaistkeywords}{%
+  \par\vspace{1em}%
+  \ifdefempty{\@jaistKeywords}{}{%
+    \noindent\textbf{Keywords: }\@jaistKeywords\par
+  }%
+}
+
+% Abstract environment: standard chapter for MSc/RP; 10pt / ~45-line 1-page
+% layout for PhD per JAIST Doctoral Guide III-3-1(5).
+\newenvironment{jaistabstract}{%
+  \clearpage
+  \jaistIfPhD{%
+    \newgeometry{top=25mm,bottom=25mm,left=20mm,right=20mm}%
+    \thispagestyle{plain}%
+    \phantomsection
+    \addcontentsline{toc}{chapter}{Abstract}%
+    \begingroup
+    \setstretch{1.0}%
+    \fontsize{10pt}{15.72pt}\selectfont
+    \begin{center}%
+      {\large\bfseries Abstract\par}%
+      \vspace{4pt}%
+      {\bfseries \@jaistTitle\par}%
+      \vspace{2pt}%
+      {\@jaistAuthor\quad(\@jaistDivision)\par}%
+    \end{center}%
+    \vspace{4pt}%
+  }{%
+    \phantomsection
+    \addcontentsline{toc}{chapter}{Abstract}%
+    \chapter*{Abstract}%
+  }%
+}{%
+  \par
+  \jaistIfPhD{%
+    \ifdefempty{\@jaistKeywords}{}{%
+      \vspace{6pt}\noindent\textbf{Keywords: }\@jaistKeywords\par
+    }%
+    \endgroup
+    \clearpage
+    \restoregeometry
+  }{%
+    \makejaistkeywords
+    \@jaistClearPage
+  }%
+}
+
+\newcommand{\makejaistlists}[1][]{%
+  \@jaistClearPage
+  \phantomsection
+  \addcontentsline{toc}{chapter}{Table of Contents}%
+  \tableofcontents
+  \ifdefempty{\@jaistCollabUniv}{}{%
+    \par\vspace{1em}\noindent\textit{Note: This research was conducted under the Collaborative Education Program between \@jaistUniversity{} and \@jaistCollabUniv.}\par
+  }%
+
+  \@jaistClearPage
+  \phantomsection
+  \addcontentsline{toc}{chapter}{\listfigurename}%
+  \listoffigures
+
+  \@jaistClearPage
+  \phantomsection
+  \addcontentsline{toc}{chapter}{\listtablename}%
+  \listoftables
+
+  \def\@jaist@listarg{#1}%
+  \def\@jaist@nogls{noglossary}%
+  \ifx\@jaist@listarg\@jaist@nogls\else
+    \printnoidxglossary[type=abbreviations,sort=letter,title={List of Abbreviations}]%
+    \printnoidxglossary[type=symbols,sort=use,title={List of Symbols}]%
+  \fi
+  \glsresetall
+}
+
+\newcommand{\startjaistmain}{%
+  \@jaistClearPage
+  \pagenumbering{arabic}%
+  \setcounter{page}{1}%
+  \pagestyle{jaistmain}%
+}
+
+\newcommand{\makejaistpublications}[1][publications.bib]{%
+  \jaistchapterstar{List of Publications}%
+  \begin{refsection}[#1]%
+    \begin{refcontext}[labelprefix=P]%
+      \nocite{*}%
+      \begingroup
+        \defcounter{maxnames}{99}%
+        \printbibliography[heading=subbibliography,title={Journal Articles (Peer-Reviewed)},keyword=journal]%
+        \printbibliography[heading=subbibliography,title={International Conferences (Peer-Reviewed)},keyword=international,resetnumbers=false]%
+        \printbibliography[heading=subbibliography,title={Domestic Conferences and Symposia},keyword=domestic,resetnumbers=false]%
+        \printbibliography[heading=subbibliography,title={Other Publications},notkeyword=journal,notkeyword=international,notkeyword=domestic,resetnumbers=false]%
+      \endgroup
+    \end{refcontext}%
+  \end{refsection}%
+}
+
+\endinput

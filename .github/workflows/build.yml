@@ -1,0 +1,101 @@
+name: Build & Verify JAIST Thesis PDF
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-primary:
+    name: TeX Live 2026 + veraPDF PDF/A-2b
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Poppler & veraPDF
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq poppler-utils default-jre-headless curl unzip
+          curl -sSL https://software.verapdf.org/releases/verapdf-installer.zip -o /tmp/verapdf.zip
+          unzip -q /tmp/verapdf.zip -d /tmp/verapdf-inst
+          VERAPDF_INSTALLER=$(find /tmp/verapdf-inst -maxdepth 2 -type f -name 'verapdf-install' | head -n1)
+          printf '<AutomatedInstallation langpack="eng"><com.izforge.izpack.panels.htmlhello.HTMLHelloPanel id="welcome"/><com.izforge.izpack.panels.target.TargetPanel id="install_dir"><installpath>/opt/verapdf</installpath></com.izforge.izpack.panels.target.TargetPanel><com.izforge.izpack.panels.packs.PacksPanel id="sdk_pack_select"><pack index="0" name="veraPDF GUI" selected="false"/><pack index="1" name="veraPDF Batch CLI" selected="true"/><pack index="2" name="veraPDF Validation model" selected="true"/><pack index="3" name="veraPDF Documentation" selected="false"/><pack index="4" name="veraPDF Sample Plugins" selected="false"/></com.izforge.izpack.panels.packs.PacksPanel><com.izforge.izpack.panels.install.InstallPanel id="install"/><com.izforge.izpack.panels.finish.FinishPanel id="finish"/></AutomatedInstallation>\n' > /tmp/verapdf-auto.xml
+          sudo "$VERAPDF_INSTALLER" /tmp/verapdf-auto.xml
+          sudo ln -sf /opt/verapdf/verapdf /usr/local/bin/verapdf
+          verapdf --version
+
+      - name: Compile pdfLaTeX, LuaLaTeX, and PhD twoside draft smoke test
+        run: |
+          make USE_DOCKER=1 TEX_IMAGE=texlive/texlive:latest pdf lualatex
+          sed 's/degree=msc/degree=phd/; s/layout=oneside/layout=twoside/; s/examiners=false/examiners=true/; s/status=final/status=draft/' main.tex > main-phd-smoke.tex
+          docker run --rm -u $(id -u):$(id -g) -v "$(pwd):/work" -w /work texlive/texlive:latest latexmk -pdf -outdir=build main-phd-smoke.tex
+          rm -f main-phd-smoke.tex
+
+      - name: Verify A4, embedded fonts, logs, and ISO 19005-2 (PDF/A-2b)
+        run: |
+          python3 - <<'PY'
+          import re, subprocess, sys, xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          A4_W, A4_H, TOL = 595.276, 841.890, 1.5
+          errors = []
+          for name in ("main.pdf", "main-lua.pdf", "main-phd-smoke.pdf"):
+              pdf = Path("build") / name
+              info = subprocess.run(["pdfinfo", str(pdf)], capture_output=True, text=True, check=True).stdout
+              meta = dict(line.split(":", 1) for line in info.splitlines() if ":" in line)
+              pages = int(meta["Pages"].strip())
+              if meta["Encrypted"].strip().lower() != "no":
+                  errors.append(f"{name}: encrypted")
+              boxes = subprocess.run(["pdfinfo", "-f", "1", "-l", str(pages), str(pdf)], capture_output=True, text=True, check=True).stdout
+              for pg, ws, hs in re.findall(r"Page\s+(\d+)\s+size:\s+([0-9.]+)\s+x\s+([0-9.]+)\s+pts", boxes):
+                  if abs(float(ws) - A4_W) > TOL or abs(float(hs) - A4_H) > TOL:
+                      errors.append(f"{name} p.{pg}: non-A4 {ws}x{hs}")
+              fonts = subprocess.run(["pdffonts", str(pdf)], capture_output=True, text=True, check=True).stdout
+              for ln in [x for x in fonts.splitlines()[2:] if x.strip()]:
+                  if ln.split()[-5] != "yes":
+                      errors.append(f"{name}: unembedded font: {ln}")
+              log = (Path("build") / f"{pdf.stem}.log").read_text(encoding="utf-8", errors="replace")
+              if re.search(r"Undefined control sequence|There were undefined references|Citation .* undefined|Missing character:|Overfull \\hbox", log):
+                  errors.append(f"{name}: error/warning in build log")
+              vp = subprocess.run(["verapdf", "-f", "2b", "--format", "mrr", str(pdf)], capture_output=True, text=True, check=False)
+              reps = ET.fromstring(vp.stdout).findall(".//validationReport")
+              if not reps or any(r.attrib.get("isCompliant") != "true" for r in reps):
+                  errors.append(f"{name}: veraPDF PDF/A-2b non-compliant")
+              print(f"[CHECKED] {name} pages={pages}")
+          if errors:
+              sys.exit("\n".join(errors))
+          print("ALL CHECKS PASSED.")
+          PY
+
+      - name: Upload verified sample PDF
+        uses: actions/upload-artifact@v4
+        with:
+          name: jaist-thesis-sample-pdf
+          path: build/main.pdf
+
+  overleaf-compat-matrix:
+    name: Overleaf Compatibility (${{ matrix.label }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: TeX Live 2024
+            image: texlive/texlive:TL2024-historic
+          - label: TeX Live 2025
+            image: texlive/texlive:TL2025-historic
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Poppler
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+
+      - name: Build & verify on ${{ matrix.label }}
+        run: |
+          make USE_DOCKER=1 TEX_IMAGE=${{ matrix.image }} pdf lualatex
+          pdfinfo build/main.pdf | grep -q 'Encrypted:.*no'
+          pdfinfo build/main-lua.pdf | grep -q 'Encrypted:.*no'
+          ! grep -Eq 'Undefined control sequence|There were undefined references|Citation .* undefined|Missing character:|Overfull \\hbox' build/main.log build/main-lua.log

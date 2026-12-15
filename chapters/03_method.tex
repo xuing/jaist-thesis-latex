@@ -1,0 +1,63 @@
+\chapter{Proposed Method}
+\label{ch:method}
+
+\section{Problem Formulation}
+\label{sec:method-model}
+Let \gls{sym:input} denote the input space, \gls{sym:output} the output space, \gls{sym:param} the parameter space, and \gls{sym:config} the set of runtime configuration constraints. Replace these definitions with your own formal model and assumptions.
+
+\begin{definition}[Example Mapping]
+\label{def:mapping}
+Given parameters $\theta \in \ParamSet$, a processing operator is a function $f_{\theta} : \InputSet \to \OutputSet$ evaluated over each input instance $x \in \InputSet$, subject to predicates $c : \InputSet \times \OutputSet \to \{\top, \bot\}$ for $c \in \ConfigSet$.
+\end{definition}
+
+\begin{property}[Consistency]
+\label{prop:consistency}
+For every valid input $x \in \InputSet$, the evaluated output $y = \Eval{f_{\theta}}(x) \in \OutputSet$ is accepted if and only if $c(x, y) = \top$ for all $c \in \ConfigSet$.
+\end{property}
+
+Refer to numbered definitions and properties automatically with \zcref{def:mapping} and \zcref{prop:consistency}.
+
+\section{Overall Architecture}
+\label{sec:method-arch}
+\zcref{fig:arch} shows an inline TikZ vector diagram loaded from the \texttt{figures/} directory. Replace it with your own TikZ drawing or an external figure included via standard graphics commands.
+
+\begin{figure}[htbp]
+  \centering
+  \input{figures/architecture}
+  \caption{Example system pipeline diagram drawn in TikZ.}
+  \label{fig:arch}
+\end{figure}
+
+\section{Algorithm}
+\label{sec:method-algo}
+\zcref{alg:example} illustrates numbered pseudocode using the built-in algorithm environment.
+
+\begin{algorithm}[htbp]
+  \caption{Example Processing Procedure}
+  \label{alg:example}
+  \begin{algorithmic}[1]
+    \Require Input instance $x \in \InputSet$, parameters $\theta \in \ParamSet$, constraints $\ConfigSet$
+    \Ensure Validated output $y \in \OutputSet$ or \textsc{Reject}
+    \State $y \gets f_{\theta}(x)$
+    \ForAll{$c \in \ConfigSet$}
+      \If{$c(x, y) = \bot$}
+        \State \Return \textsc{Reject}
+      \EndIf
+    \EndFor
+    \State \Return $y$
+  \end{algorithmic}
+\end{algorithm}
+
+\section{Implementation Details}
+\label{sec:method-impl}
+\zcref{lst:example} demonstrates syntax-highlighted source code formatted with the template's \texttt{jaistcode} listing style.
+
+\begin{lstlisting}[language=Python, caption={Example Python snippet demonstrating the built-in listing style.}, label={lst:example}]
+def process_batch(items, validator) -> list:
+    """Filter items that satisfy all validation checks."""
+    results = []
+    for item in items:
+        if validator(item):
+            results.append(item)
+    return results
+\end{lstlisting}

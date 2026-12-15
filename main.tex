@@ -1,0 +1,66 @@
+%% Options:
+%%   degree=msc | rp | phd         (Master's Thesis / Research Project / PhD)
+%%   layout=oneside | twoside      (oneside = electronic PDF; twoside = print)
+%%   coverid=false | true          (false hides student ID on public cover)
+%%   examiners=false | true        (adds optional committee block on cover)
+%%   status=final | draft          (draft shows top banner, colored links, TODOs)
+%%   colorlinks=false | true       (false keeps print-safe black links)
+
+\documentclass[
+  degree=msc,
+  layout=oneside,
+  examiners=false,
+  status=final,
+]{jaist-thesis}
+
+\input{metadata}
+\addbibresource{references.bib}
+\addbibresource{publications.bib}
+
+% --- Sample Macros (replace with your own notation) ---
+\newcommand{\MethodName}{\textsc{MethodX}}
+\newcommand{\InputSet}{\mathcal{X}}
+\newcommand{\OutputSet}{\mathcal{Y}}
+\newcommand{\ParamSet}{\Theta}
+\newcommand{\ConfigSet}{\mathcal{C}}
+
+% --- Sample Abbreviations & Symbols (auto-printed if cited via \gls{...}) ---
+\newabbreviation{api}{API}{Application Programming Interface}
+\newabbreviation{cpu}{CPU}{Central Processing Unit}
+\newabbreviation{jaist}{JAIST}{Japan Advanced Institute of Science and Technology}
+\newabbreviation{pdf}{PDF}{Portable Document Format}
+
+\newglossaryentry{sym:input}{type=symbols,name={$\mathcal{X}$},sort={X},description={Set of input instances}}
+\newglossaryentry{sym:output}{type=symbols,name={$\mathcal{Y}$},sort={Y},description={Set of output predictions or results}}
+\newglossaryentry{sym:param}{type=symbols,name={$\Theta$},sort={Theta},description={Set of model or algorithm parameters}}
+\newglossaryentry{sym:config}{type=symbols,name={$\mathcal{C}$},sort={C},description={Set of runtime configuration constraints}}
+
+\begin{document}
+
+% --- Front Matter ---
+\makejaistcover
+\input{chapters/00_abstract}
+\makejaistlists
+
+% --- Main Body ---
+\startjaistmain
+\include{chapters/01_introduction}
+\include{chapters/02_related_work}
+\include{chapters/03_method}
+\include{chapters/04_evaluation}
+\include{chapters/05_conclusion}
+
+% --- Back Matter ---
+\input{chapters/90_acknowledgments}
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{References}
+\printbibliography[heading=bibliography,title={References}]
+
+\makejaistpublications
+
+\appendix
+\include{chapters/99_appendix}
+
+\end{document}

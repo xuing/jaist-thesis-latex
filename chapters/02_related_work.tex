@@ -1,0 +1,31 @@
+\chapter{Background and Related Work}
+\label{ch:related}
+
+\section{Foundational Concepts}
+\label{sec:related-bg}
+Introduce the terminology, theoretical background, and established conventions needed to follow later chapters~\cite{knuth1984texbook,shannon1948mathematical}.
+
+\section{Prior Approaches}
+\label{sec:related-prior}
+Group related studies by methodology rather than listing papers chronologically~\cite{lamport1994latex}. Highlight the strengths and trade-offs of each family of methods.
+
+\section{Comparative Summary}
+\label{sec:related-cmp}
+\zcref{tab:related-cmp} illustrates a \texttt{booktabs} and \texttt{tabularx} comparison table using the template's checkmark macros (\cmark, \pmark, and \xmark).
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Example comparison of representative approaches. Symbols denote full support (\cmark), partial support (\pmark), and lack of support (\xmark).}
+  \label{tab:related-cmp}
+  \begin{tabularx}{\textwidth}{@{}Xcccc@{}}
+    \toprule
+    Approach & Criterion A & Criterion B & Criterion C & Low Overhead \\
+    \midrule
+    Baseline Method A~\cite{knuth1984texbook} & \xmark & \xmark & \cmark & \cmark \\
+    Baseline Method B~\cite{lamport1994latex} & \cmark & \xmark & \pmark & \cmark \\
+    Baseline Method C~\cite{shannon1948mathematical} & \cmark & \pmark & \cmark & \pmark \\
+    \textbf{\MethodName{} (Proposed)} & \textbf{\cmark} & \textbf{\cmark} & \textbf{\cmark} & \textbf{\cmark} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}

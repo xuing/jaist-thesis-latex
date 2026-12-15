@@ -1,0 +1,26 @@
+\begin{tikzpicture}[
+  node distance=9mm and 13mm,
+  box/.style={
+    rectangle, rounded corners=3pt, draw=jaistCodeKw, thick,
+    fill=jaistCodeBg, minimum width=22mm, minimum height=10mm,
+    align=center, font=\footnotesize\sffamily
+  },
+  core/.style={
+    rectangle, rounded corners=3pt, draw=jaistCodeStr, very thick,
+    fill=jaistCodeStr!10, minimum width=24mm, minimum height=12mm,
+    align=center, font=\footnotesize\sffamily\bfseries
+  },
+  arr/.style={-{Stealth[length=2.2mm]}, thick, draw=black!75}
+]
+  \node[box] (input) {Input\\Data};
+  \node[box, right=9mm of input] (prep) {Preprocessing\\Stage};
+  \node[core, right=of prep] (core) {Proposed\\Method};
+  \node[box, right=of core] (out) {Output\\Results};
+  \node[box, below=9mm of prep, draw=jaistCodeCom, fill=jaistCodeBg] (cfg) {Configuration\\Parameters};
+
+  \draw[arr] (input) -- (prep);
+  \draw[arr] (prep) -- node[above=1pt, font=\scriptsize\sffamily] {Features} (core);
+  \draw[arr] (core) -- node[above=1pt, font=\scriptsize\sffamily] {Verified} (out);
+  \draw[arr] (cfg) -- node[right=1pt, font=\scriptsize\sffamily] {Settings} (prep);
+  \draw[arr, dashed, draw=jaistCodeStr] (cfg) -| node[below=1pt, pos=0.28, font=\scriptsize\sffamily] {Constraints} (core);
+\end{tikzpicture}

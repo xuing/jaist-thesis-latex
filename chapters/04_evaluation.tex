@@ -1,0 +1,29 @@
+\chapter{Experimental Evaluation}
+\label{ch:eval}
+
+\section{Experimental Setup}
+\label{sec:eval-setup}
+Describe your datasets, benchmarks, hardware environment (\gls{cpu}, memory, and software versions), evaluation metrics, and baseline configurations so that readers can reproduce your results.
+
+\section{Main Results}
+\label{sec:eval-main}
+\zcref{tab:eval-main} demonstrates a quantitative results table formatted with \texttt{booktabs} and \texttt{siunitx} decimal-aligned columns. Replace all numbers with your own experimental measurements.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Placeholder evaluation table showing Metric A ($\uparrow$), Metric B ($\downarrow$), and runtime overhead. Bold highlights the proposed method.}
+  \label{tab:eval-main}
+  \begin{tabular}{@{}l S[table-format=2.1] S[table-format=2.1] S[table-format=2.2]@{}}
+    \toprule
+    Method & {Metric A (\% $\uparrow$)} & {Metric B (\% $\downarrow$)} & {Runtime (\unit{\milli\second} $\downarrow$)} \\
+    \midrule
+    Baseline A         & 78.4 & 18.6 & 12.40 \\
+    Baseline B         & 84.1 & 11.2 &  8.75 \\
+    \textbf{\MethodName{}} & \bfseries 91.5 & \bfseries 4.3 & \bfseries 3.20 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Ablation and Analysis}
+\label{sec:eval-ablation}
+Use \texttt{siunitx} commands such as \qty{3.20}{\milli\second} and \num{1000} for consistent unit formatting and digit grouping throughout your analysis.
