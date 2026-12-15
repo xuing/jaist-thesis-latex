@@ -81,7 +81,7 @@ jobs:
             test -s "$pdf"
             log="${pdf%.pdf}.log"
             test -s "$log"
-            if grep -Eq '! LaTeX Error|Emergency stop|Undefined control sequence|There were undefined references|Citation .* undefined|Missing character:|Overfull \\hbox|Unused global option|LaTeX Font Warning|LaTeX Warning:|Package [a-zA-Z0-9_-]+ Warning:' "$log"; then
+            if grep -Eq '! LaTeX Error|Emergency stop|Undefined control sequence|There were undefined references|Citation .* undefined|Missing character:|Overfull \\hbox|Overfull \\vbox|Unused global option|LaTeX Font Warning|LaTeX Warning:|LaTeX3 Warning:|Class [a-zA-Z0-9_-]+ Warning:|Package [a-zA-Z0-9_-]+ Warning:' "$log"; then
               echo "Build error/warning in $log" >&2
               exit 1
             fi
@@ -126,13 +126,16 @@ jobs:
                   if ln.split()[-5] != "yes":
                       errors.append(f"{rel}: unembedded font: {ln}")
               log = pdf.with_suffix(".log").read_text(encoding="utf-8", errors="replace")
-              if re.search(r"! LaTeX Error|Emergency stop|Undefined control sequence|There were undefined references|Citation .* undefined|Missing character:|Overfull \\hbox|Unused global option|LaTeX Font Warning|LaTeX Warning:|Package [a-zA-Z0-9_-]+ Warning:", log):
+              if re.search(r"! LaTeX Error|Emergency stop|Undefined control sequence|There were undefined references|Citation .* undefined|Missing character:|Overfull \\hbox|Overfull \\vbox|Unused global option|LaTeX Font Warning|LaTeX Warning:|LaTeX3 Warning:|Class [a-zA-Z0-9_-]+ Warning:|Package [a-zA-Z0-9_-]+ Warning:", log):
                   errors.append(f"{rel}: error/warning in build log")
               vp = subprocess.run(["verapdf", "-f", "2b", "--format", "mrr", str(pdf)], capture_output=True, text=True, check=False)
               reps = ET.fromstring(vp.stdout).findall(".//validationReport")
               if not reps or any(r.attrib.get("isCompliant") != "true" for r in reps):
                   errors.append(f"{rel}: veraPDF PDF/A-2b non-compliant")
               print(f"[CHECKED] {rel} pages={pages}")
+          ja_text = subprocess.run(["pdftotext", "build/ja/main/main.pdf", "-"], capture_output=True, text=True, check=True).stdout
+          if not re.search(r"第\s*3\s*章、\s*4\s*章", ja_text) or re.search(r"[図表第]\s*\d+(\.\d+)?\s*(章|節)?\s*(and|to)\s*\d+", ja_text):
+              errors.append("build/ja/main/main.pdf: multi-label Japanese zcref failed localization")
           if errors:
               sys.exit("\n".join(errors))
           print("ALL 11 PDF CHECKS + ALL 4 ZIP BUILDS PASSED.")
@@ -181,13 +184,17 @@ jobs:
             build/ja/phd-abstract/phd-abstract.pdf build/ja/phd-hearing/phd-hearing.pdf; do
             pdfinfo "$pdf" | grep -q 'Encrypted:.*no'
           done
+          if [ "${{ matrix.label }}" = "TeX Live 2025" ]; then
+            pdfinfo -meta build/en/main/main.pdf | grep -q 'pdfaid:part'
+            pdfinfo -meta build/ja/main/main.pdf | grep -q 'pdfaid:part'
+          fi
           for log in \
             build/en/main/main.log build/en/main-lua/main-lua.log build/en/phd/main-phd-smoke.log \
             build/en/phd-abstract/phd-abstract.log build/en/phd-hearing/phd-hearing.log \
             build/ja/main/main.log build/ja/phd/main-phd-smoke.log \
             build/ja/phd-abstract/phd-abstract.log build/ja/phd-hearing/phd-hearing.log; do
             test -s "$log"
-            if grep -Eq '! LaTeX Error|Emergency stop|Undefined control sequence|There were undefined references|Citation .* undefined|Missing character:|Overfull \\hbox|Unused global option|LaTeX Font Warning|LaTeX Warning:|Package [a-zA-Z0-9_-]+ Warning:' "$log"; then
+            if grep -Eq '! LaTeX Error|Emergency stop|Undefined control sequence|There were undefined references|Citation .* undefined|Missing character:|Overfull \\hbox|Overfull \\vbox|Unused global option|LaTeX Font Warning|LaTeX Warning:|LaTeX3 Warning:|Class [a-zA-Z0-9_-]+ Warning:|Package [a-zA-Z0-9_-]+ Warning:' "$log"; then
               echo "Build error/warning in $log" >&2
               exit 1
             fi

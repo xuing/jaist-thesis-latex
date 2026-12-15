@@ -377,6 +377,8 @@
 
 \RequirePackage{zref-clever}
 \zcsetup{lang=english,cap=true,abbrev=false,namesep={}}
+\zcsetup{pairsep={、},listsep={、},lastsep={、},rangesep={〜},tpairsep={、},tlistsep={、},tlastsep={、}}
+\zcRefTypeSetup{page}{Name-sg={},Name-pl={},name-sg={},name-pl={},refbounds={,,,ページ}}
 \zcRefTypeSetup{chapter}{Name-sg=第,Name-pl=第,refbounds={,,,章}}
 \zcRefTypeSetup{section}{Name-sg=第,Name-pl=第,refbounds={,,,節}}
 \zcRefTypeSetup{appendix}{Name-sg=付録,Name-pl=付録}
@@ -706,8 +708,7 @@
   \printbibliography[heading=bibliography,title={\bibname}]%
 }
 
-\newcommand{\makejaistpublications}[1][publications.bib]{%
-  \jaistchapterstar{研究業績}%
+\newcommand{\@jaistPrintPublications}[1]{%
   \begin{refsection}[#1]%
     \begin{refcontext}[labelprefix=P]%
       \nocite{*}%
@@ -717,6 +718,11 @@
       \printbibliography[heading=subbibliography,title={その他の業績},notkeyword=journal,notkeyword=international,notkeyword=domestic,resetnumbers=false]%
     \end{refcontext}%
   \end{refsection}%
+}
+
+\newcommand{\makejaistpublications}[1][publications.bib]{%
+  \jaistchapterstar{研究業績}%
+  \@jaistPrintPublications{#1}%
 }
 
 % Formal Hearing Abstract helpers (mode=hearing, JAIST Doctoral Guide III.7)
@@ -737,15 +743,7 @@
 }
 
 \newcommand{\makejaisthearingpublications}[1][publications.bib]{%
-  \begin{refsection}[#1]%
-    \begin{refcontext}[labelprefix=P]%
-      \nocite{*}%
-      \printbibliography[heading=subbibliography,title={学術論文（査読あり）},keyword=journal]%
-      \printbibliography[heading=subbibliography,title={国際会議（査読あり）},keyword=international,resetnumbers=false]%
-      \printbibliography[heading=subbibliography,title={国内学会・シンポジウム},keyword=domestic,resetnumbers=false]%
-      \printbibliography[heading=subbibliography,title={その他の業績},notkeyword=journal,notkeyword=international,notkeyword=domestic,resetnumbers=false]%
-    \end{refcontext}%
-  \end{refsection}%
+  \@jaistPrintPublications{#1}%
 }
 
 \endinput

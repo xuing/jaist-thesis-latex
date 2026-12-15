@@ -638,10 +638,12 @@
   }%
 }
 
+\renewcommand{\contentsname}{Table of Contents}
+
 \newcommand{\makejaistlists}[1][]{%
   \@jaistClearPage
   \phantomsection
-  \addcontentsline{toc}{chapter}{Table of Contents}%
+  \addcontentsline{toc}{chapter}{\contentsname}%
   \tableofcontents
   \ifdefempty{\@jaistCollabUniv}{}{%
     \par\vspace{1em}\noindent This \jaistIfPhD{dissertation}{thesis} was prepared according to the curriculum for the Collaborative Education Program organized by \@jaistUniversity{} and \@jaistCollabUniv.\par
@@ -681,8 +683,7 @@
   \printbibliography[heading=bibliography,title={\bibname}]%
 }
 
-\newcommand{\makejaistpublications}[1][publications.bib]{%
-  \jaistchapterstar{List of Publications}%
+\newcommand{\@jaistPrintPublications}[1]{%
   \begin{refsection}[#1]%
     \begin{refcontext}[labelprefix=P]%
       \nocite{*}%
@@ -692,6 +693,11 @@
       \printbibliography[heading=subbibliography,title={Other Publications},notkeyword=journal,notkeyword=international,notkeyword=domestic,resetnumbers=false]%
     \end{refcontext}%
   \end{refsection}%
+}
+
+\newcommand{\makejaistpublications}[1][publications.bib]{%
+  \jaistchapterstar{List of Publications}%
+  \@jaistPrintPublications{#1}%
 }
 
 % Formal Hearing Abstract helpers (mode=hearing, JAIST Doctoral Guide III.7)
@@ -712,15 +718,7 @@
 }
 
 \newcommand{\makejaisthearingpublications}[1][publications.bib]{%
-  \begin{refsection}[#1]%
-    \begin{refcontext}[labelprefix=P]%
-      \nocite{*}%
-      \printbibliography[heading=subbibliography,title={Journal Articles (Peer-Reviewed)},keyword=journal]%
-      \printbibliography[heading=subbibliography,title={International Conferences (Peer-Reviewed)},keyword=international,resetnumbers=false]%
-      \printbibliography[heading=subbibliography,title={Domestic Conferences and Symposia},keyword=domestic,resetnumbers=false]%
-      \printbibliography[heading=subbibliography,title={Other Publications},notkeyword=journal,notkeyword=international,notkeyword=domestic,resetnumbers=false]%
-    \end{refcontext}%
-  \end{refsection}%
+  \@jaistPrintPublications{#1}%
 }
 
 \endinput
