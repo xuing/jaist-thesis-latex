@@ -1,6 +1,15 @@
-$pdf_mode = 4;
-$lualatex = 'lualatex -interaction=nonstopmode -halt-on-error -file-line-error -synctex=1 %O %S';
-$biber = 'biber %O %S';
-$max_repeat = 7;
+# latexmkrc — Shared Overleaf and local build configuration (LuaLaTeX)
+$ENV{'TZ'} = 'Asia/Tokyo';
+@default_files = ('main.tex');
+
 $bibtex_use = 2;
-$clean_ext .= ' bbl bcf blg fdb_latexmk fls lof lot nav out run.xml snm synctex.gz toc xdv';
+$biber = 'biber %O %B';
+
+$pdf_mode = 4;
+$max_repeat = 7;
+$lualatex = 'lualatex -interaction=nonstopmode -file-line-error -synctex=1 %O %S';
+# Redirect -pdf (Overleaf's default compiler flag on ZIP upload) to LuaLaTeX.
+$pdflatex = $lualatex;
+
+push @generated_exts, 'bbl', 'bcf', 'blg', 'run.xml', 'synctex.gz';
+$clean_ext .= ' %R.run.xml %R.bbl %R.bcf %R.blg';

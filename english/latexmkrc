@@ -1,4 +1,7 @@
 # latexmkrc — Shared Overleaf and local build configuration
+$ENV{'TZ'} = 'Asia/Tokyo';
+@default_files = ('main.tex');
+
 $bibtex_use = 2;
 $biber = 'biber %O %B';
 

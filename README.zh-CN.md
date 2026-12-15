@@ -2,22 +2,27 @@
 
 [English](README.md) | 中文 | [日本語](README.ja.md)
 
-适用于日本北陆先端科学技术大学院大学（JAIST）硕士论文、硕士课题研究报告和博士论文的非官方**英文**与**日文** LaTeX 模板。
+适用于日本北陆先端科学技术大学院大学（JAIST）硕士论文、硕士课题研究报告和博士论文的非官方英文与日文 LaTeX 模板。
 
 ## 下载
 
-直接从 [最新 Release](https://github.com/xuing/jaist-thesis-latex/releases/latest) 下载精简压缩包（每个压缩包仅包含写作与编译所需的 18 个文件，可直接上传 Overleaf）：
+从 [最新 Release](https://github.com/xuing/jaist-thesis-latex/releases/latest) 下载模板压缩包：
 
-- **英文模板（`english/`）**：[`jaist-thesis-en.zip`](https://github.com/xuing/jaist-thesis-latex/releases/latest/download/jaist-thesis-en.zip) —— 支持 `pdfLaTeX`（默认）与 `LuaLaTeX`。
-- **日文模板（`japanese/`）**：[`jaist-thesis-ja.zip`](https://github.com/xuing/jaist-thesis-latex/releases/latest/download/jaist-thesis-ja.zip) —— 基于 `LuaLaTeX`（`ltjsreport` + 原ノ味フォント）。
+- **英文（`english/`）：** [`jaist-thesis-en.zip`](https://github.com/xuing/jaist-thesis-latex/releases/latest/download/jaist-thesis-en.zip)（支持 `pdfLaTeX` 与 `LuaLaTeX`）
+- **日文（`japanese/`）：** [`jaist-thesis-ja.zip`](https://github.com/xuing/jaist-thesis-latex/releases/latest/download/jaist-thesis-ja.zip)（`LuaLaTeX`，`ltjsreport` + 原ノ味フォント）
 
 ## 使用方法
 
-1. **Overleaf：** 上传 `jaist-thesis-en.zip` 或 `jaist-thesis-ja.zip`。**英文版**直接点击 **Recompile**；**日文版**先在 **Menu → Compiler** 中选择 **LuaLaTeX**，再点击 **Recompile**。
-2. **本地编译：** 解压压缩包后运行 `latexmk main.tex`（生成 `main.pdf`）；或克隆仓库后运行 `make`（在 `build/en/*` 与 `build/ja/*` 独立目录中构建各目标，也可单独运行 `make english`、`make japanese`、`make dist`）。
-3. 在 `metadata.tex` 中修改论文题目、学号、导师、研究室、专业领域、日期和关键词（协働教育项目学生可取消 `\jaistCollabUniv{...}` 的注释）。
-4. 在 `main.tex` 顶部按需切换 `degree=msc`（硕士论文）、`degree=rp`（课题研究报告）或 `degree=phd`（博士论文）。
-5. 在 `chapters/00_abstract.tex` 到 `chapters/99_appendix.tex` 中撰写正文，将参考文献填入 `references.bib`，个人发表记录填入 `publications.bib`。
+### 编译方式（二选一）
+
+- **Overleaf：** 上传 `jaist-thesis-en.zip` 或 `jaist-thesis-ja.zip` 后直接点击 **Recompile**。日文包内置的 `latexmkrc` 会自动调用 LuaLaTeX，不需要手动改编译器设置。
+- **本地编译：** 解压后直接运行 `latexmk`（生成 `main.pdf`）；或克隆仓库后运行 `make`（输出到 `build/en/*` 与 `build/ja/*`，也可单独执行 `make english`、`make japanese`、`make dist`）。
+
+### 撰写论文
+
+1. 在 `metadata.tex` 中填写论文题目、学号、导师、研究室、专业领域、日期和关键词（协働教育项目学生可取消 `\jaistCollabUniv{...}` 的注释）。
+2. 在 `main.tex` 顶部切换 `degree=msc`（硕士论文）、`degree=rp`（课题研究报告）或 `degree=phd`（博士论文）。
+3. 在 `chapters/00_abstract.tex` 到 `chapters/99_appendix.tex` 中编写正文，把参考文献写入 `references.bib`，个人发表记录写入 `publications.bib`。
 
 ## 博士学位申请配套文档
 
@@ -26,14 +31,14 @@
 - `phd-abstract.tex` —— 1 页英文要旨独立 PDF（`latexmk phd-abstract.tex`）。
 - `phd-hearing.tex` —— 公听会用博士学位论文概要模板（`latexmk phd-hearing.tex`）。
 
-## 为什么选择本模板而非学校官方模板
+## 和学校官方模板的区别
 
-JAIST 在 [学位申请文档页面](https://www.jaist.ac.jp/education/degree-private/documents.html) 提供了官方论文模板。本仓库在完整遵循官方 A4 版式、封面结构、前付け装订顺序及博士要项规范的基础上，解决了旧版官方 TeX 模板（`thesis(E).tex` 与 `thesis(J).tex`）的实际痛点：
+JAIST 在 [学位申请文档页面](https://www.jaist.ac.jp/education/degree-private/documents.html) 提供了官方 Word / LaTeX 模板。本仓库沿用官方的 A4 版式、封面结构、装订顺序和博士要项格式，与官方 TeX 模板（`thesis(E).tex` / `thesis(J).tex`）的具体区别如下：
 
-| 对比项 | 官方 LaTeX 模板（`thesis(E).tex` / `thesis(J).tex`） | 本模板（`english/` 与 `japanese/`） |
+| | 官方 LaTeX 模板（`thesis(E).tex` / `thesis(J).tex`） | 本模板（`english/` / `japanese/`） |
 | --- | --- | --- |
-| 编译与引擎 | `thesis(E).tex` 硬编码 `[dvipdfmx]` 且引用未打包的 `boltzmann.jpg`；`thesis(J).tex` 依赖旧式 `jreport`/`pLaTeX` | 英文版开箱支持 `pdfLaTeX` 与 `LuaLaTeX`；日文版采用现代 `LuaLaTeX`（`ltjsreport` + 原ノ味フォント），兼容 Overleaf 与本地 TeX Live |
-| 学位与博士流程 | 需手动改封面文字，不含博士要旨和公听会概要模板 | 一行切换 `degree=msc` / `rp` / `phd`，自动适配博士封面与 1 页 10 pt 英文要旨，附带 `phd-abstract.tex` 与 `phd-hearing.tex` |
-| 文件结构 | 封面、摘要、各章与参考文献混在单个 `.tex` 文件中 | 拆分为独立 `english/`、`japanese/` 目录，`metadata.tex` 与编号章节（`00_abstract`–`99_appendix`）清晰分离 |
-| 参考文献与发表列表 | 手写 `\bibitem`，不含个人发表列表 | Biber / IEEE 自动管理参考文献（`references.bib`），按类别自动生成 `[P1]` 编号发表列表（`publications.bib`） |
-| 归档与写作支持 | 仅输出普通 PDF | 在提供 `pdfmanagement` 时支持 PDF/A-2b 归档标准，内置可点击书签与交叉引用（`\zcref`），预置三线表、TikZ 矢量图、公式、伪代码、代码高亮与术语表 |
+| 编译环境 | `thesis(E).tex` 写死了 `[dvipdfmx]`，还引用了包里没有的 `boltzmann.jpg`；`thesis(J).tex` 用的是旧 `jreport` / `pLaTeX` | 英文版直接跑 `pdfLaTeX` 或 `LuaLaTeX`；日文版用 `LuaLaTeX`（`ltjsreport` + 原ノ味フォント），Overleaf 和本地 TeX Live 都能直接编译 |
+| 学位切换 | 封面字样得手动改，没有单独的博士要旨和公听会概要模板 | 在 `main.tex` 里改一行 `degree=msc` / `rp` / `phd` 即可，博士封面和 1 页 10 pt 英文要旨自动生效，另附 `phd-abstract.tex` 和 `phd-hearing.tex` |
+| 目录结构 | 封面、摘要、正文和参考文献全堆在一个 `.tex` 文件里 | 元数据放在 `metadata.tex`，各章拆到 `chapters/`（`00_abstract`–`99_appendix`） |
+| 参考文献 | 手写 `\bibitem`，没有个人发表列表 | 用 Biber + IEEE 格式管理 `references.bib`，并在 `publications.bib` 里按类别生成 `[P1]` 发表列表 |
+| 输出与常用宏 | 普通 PDF | 支持 PDF/A-2b（环境带 `pdfmanagement` 时），配好 PDF 书签、`\zcref` 交叉引用，以及图表、公式、伪代码、代码高亮和缩写表写法示例 |

@@ -1,3 +1,6 @@
+% !TEX program = lualatex
+% !BIB program = biber
+% !TEX encoding = UTF-8
 %% オプション：
 %%   degree=msc | rp | phd         （修士論文 / 課題研究報告書 / 博士論文）
 %%   layout=oneside | twoside      （oneside = 電子提出用; twoside = 両面印刷用）
@@ -43,7 +46,7 @@
 \makejaistlists
 
 % --- 本文 ---
-\startjaistmain
+\jaistmainmatter
 \chapter{はじめに}\label{ch:intro}
 \input{chapters/01_introduction}
 

@@ -271,6 +271,11 @@
 \newcommand{\TODO}[1]{\textcolor{red}{\textbf{[TODO: #1]}}}
 
 \RequirePackage{graphicx}
+\graphicspath{{figures/}{./}}
+\clubpenalty=4000
+\widowpenalty=4000
+\displaywidowpenalty=4000
+\emergencystretch=1em
 \RequirePackage{float}
 \RequirePackage{booktabs}
 \RequirePackage{multirow}
@@ -686,12 +691,13 @@
   \glsresetall
 }
 
-\newcommand{\startjaistmain}{%
+\newcommand{\jaistmainmatter}{%
   \@jaistClearPage
   \pagenumbering{arabic}%
   \setcounter{page}{1}%
   \pagestyle{jaistmain}%
 }
+\newcommand{\startjaistmain}{\jaistmainmatter}
 
 \newcommand{\makejaistreferences}{%
   \@jaistClearPage
