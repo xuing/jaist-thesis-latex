@@ -40,4 +40,3 @@ JAIST 在 [学位申请文档页面](https://www.jaist.ac.jp/education/degree-pr
 - **顺手的长文目录与编辑器体验：** 元数据、各章正文、图片、参考文献与个人发表分文件管理；Overleaf 打开 `main.tex` 可直接用左侧大纲跳转各章，子文件已配好 `% !TEX` 指令，在 VS Code / TeXstudio / TeXShop 里改任意章节都能直接编译并 SyncTeX 跳转。
 - **现代参考文献与发表列表（`biblatex` + Biber）：** 用 `references.bib` 自动生成原生 UTF-8 的 IEEE 参考文献（告别手写 `\bibitem`），并用 `publications.bib` 按期刊/会议自动分组生成 `[P1]` 个人发表列表，主论文和公听会概要自动同步。
 - **现代 LaTeX 技术栈与 PDF/A-2b 归档输出：** 基于 LaTeX3 原生 `\DocumentMetadata` 生成 100% 嵌入字体的 PDF/A-2b（符合 JAIST 电子提交规范），采用 `zref-clever`（`\zcref`）替代已停止维护的 `cleveref`，启用 `microtype` 微排版，并附带 `booktabs` + `siunitx` 学术表格、TikZ 矢量图、公式、伪代码、代码高亮和缩写表示例。
-- **多版本 TeX Live 与 veraPDF 自动校验：** 每次更新都会在 CI 中跑完 TeX Live 2024 / 2025 / Latest 三版本构建、veraPDF PDF/A-2b 规范检验、逐页 A4 核查与零警告检查，避免交稿前因 Overleaf 或 TeX Live 升级突然编不过。

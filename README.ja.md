@@ -40,4 +40,3 @@ JAIST の [学位申請関連書類ページ](https://www.jaist.ac.jp/education/
 - **長文執筆とエディタ連携に強い構成：** メタデータ・各章・図・参考文献・研究業績を分割管理。`main.tex` を開けば Overleaf のアウトラインに全章が表示され、各子ファイルの `% !TEX` 指定により VS Code / TeXstudio / TeXShop からもそのままビルドと SyncTeX ジャンプができます。
 - **モダンな参考文献・研究業績管理（`biblatex` + Biber）：** `\bibitem` の手入力ではなく `references.bib` から UTF-8 のまま IEEE 形式で自動生成。`publications.bib` からは種別ごとの `[P1]` 研究業績一覧を自動出力し、本論文と公聴会用概要で共有できます。
 - **最新 LaTeX スタックと PDF/A-2b 出力：** LaTeX3 標準の `\DocumentMetadata` によるフォント完全埋め込み PDF/A-2b（JAIST の電子提出要件に準拠）、保守終了した `cleveref` の代替となる `zref-clever`（`\zcref`）、`microtype` による微調整に加え、`booktabs` + `siunitx` の表・TikZ 図・数式・アルゴリズム・コード・略語一覧の例を同梱しています。
-- **複数 TeX Live と veraPDF による自動検証：** 更新ごとに CI で TeX Live 2024 / 2025 / Latest のビルド、veraPDF による PDF/A-2b 検証、全ページ A4 チェック、警告ゼロ検査を自動実行しているため、提出直前の環境更新で壊れる心配を減らせます。
