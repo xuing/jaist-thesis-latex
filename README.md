@@ -21,14 +21,10 @@ Grab a ready-to-upload template zip from the [Latest Release](https://github.com
 
 ## Doctoral Submission Extras
 
-Both `english/` and `japanese/` follow the JAIST Doctoral Degree Application Guide (square brackets `[Field]` on the doctoral cover, no supervisor position title, 1-page 10 pt / ~45-line English abstract with 5+ keywords, and verbatim Collaborative Education Program notice when configured), and include two optional standalone entry points that share `metadata.tex`, `chapters/00_abstract.tex`, and `publications.bib`:
+Both `english/` and `japanese/` follow all formatting rules in the official JAIST Doctoral Degree Application Guides ([English](https://www.jaist.ac.jp/education/degree-private/data/d.as-guide-e.pdf) / [Japanese](https://www.jaist.ac.jp/education/degree-private/data/d.as-guide.pdf)), and include two optional standalone entry points sharing `metadata.tex`, `chapters/00_abstract.tex`, and `publications.bib`:
 
-- `phd-abstract.tex` — standalone 1-page English Abstract PDF for post-defense submission (`latexmk phd-abstract.tex`).
-- `phd-hearing.tex` — formal hearing abstract template with the required Part 1–3 structure (target ~4 pages; `latexmk phd-hearing.tex`).
-
-Administrative notes:
-- **Doctoral applicants:** Official Forms 1–4 (Forms 3–4 conditional) are prepared at initial degree application. After passing the defense, rename the final electronic PDFs to `paper, <student number>, <author name>.pdf` and `abstract, <student number>, <author name>.pdf`, and also submit the Word `.docx` abstract required by JAIST.
-- **Master's applicants:** Official master's guides specify using the university-provided templates (including the degree-specific presentation synopsis template) and submitting Form 5 (Information Disclosure Acceptance) plus any applicable separate abstract. Check with your supervisor if strict use of JAIST's official template file is required; this repository is an unofficial community template modeled on the official rules.
+- `phd-abstract.tex` — standalone 1-page English Abstract PDF (`latexmk phd-abstract.tex`).
+- `phd-hearing.tex` — formal hearing abstract template (`latexmk phd-hearing.tex`).
 
 ## Why use this instead of the official template
 

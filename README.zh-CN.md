@@ -21,14 +21,10 @@
 
 ## 博士学位申请配套文档
 
-`english/` 与 `japanese/` 均已按 JAIST 博士学位申请要项对齐（博士封面 `[专业领域]` 方括号、导师不写职名、1 页 10 pt / 约 45 行英文要旨与 5 个及以上关键词、以及协働教育项目官方原句声明），并额外提供两个共享 `metadata.tex`、`chapters/00_abstract.tex` 与 `publications.bib` 的独立入口：
+`english/` 与 `japanese/` 均已完整遵循 JAIST 官方博士学位申请要项的排版与格式要求（[英文要项](https://www.jaist.ac.jp/education/degree-private/data/d.as-guide-e.pdf) / [日文要项](https://www.jaist.ac.jp/education/degree-private/data/d.as-guide.pdf)），并额外提供两个共享 `metadata.tex`、`chapters/00_abstract.tex` 与 `publications.bib` 的独立入口：
 
-- `phd-abstract.tex` —— 答辩通过后单独提交的 1 页英文要旨 PDF（`latexmk phd-abstract.tex`）。
-- `phd-hearing.tex` —— 公听会用博士学位论文概要模板（目标约 4 页，内置第 1–3 部标准结构，`latexmk phd-hearing.tex`）。
-
-提交注意事项：
-- **博士申请者：** 官方 Form 1–4（其中 Form 3–4 视条件提交）需在初次学位申请阶段准备；答辩通过后需按学校要求将最终 PDF 重命名为 `paper, <学号>, <姓名>.pdf` 与 `abstract, <学号>, <姓名>.pdf`，并另行提交学校要求的 Word 版要旨（`.docx`）。
-- **硕士申请者：** 官方硕士申请要项要求使用学校提供的模板（另含按专业区分的发表概要 synopsis 模板），并提交信息公开承诺书（Form 5）及适用时的独立要旨。本仓库为参照官方规则实现的非官方社区模板，如导师或院系要求严格使用学校原版模板文件，请先确认。
+- `phd-abstract.tex` —— 1 页英文要旨独立 PDF（`latexmk phd-abstract.tex`）。
+- `phd-hearing.tex` —— 公听会用博士学位论文概要模板（`latexmk phd-hearing.tex`）。
 
 ## 为什么选择本模板而非学校官方模板
 

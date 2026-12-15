@@ -133,7 +133,17 @@
   }%
 }
 
-\RequirePackage[haranoaji]{luatexja-preset}
+\RequirePackage{luatexja-fontspec}
+\setmainjfont[
+  YokoFeatures={JFM=jlreq},
+  TateFeatures={JFM=jlreqv},
+  BoldFont=HaranoAjiMincho-Bold.otf,
+]{HaranoAjiMincho-Regular.otf}
+\setsansjfont[
+  YokoFeatures={JFM=jlreq},
+  TateFeatures={JFM=jlreqv},
+  BoldFont=HaranoAjiGothic-Bold.otf,
+]{HaranoAjiGothic-Medium.otf}
 \setmonofont{Latin Modern Mono}[BoldFont=lmmonolt10-bold.otf]
 
 \jaistIfThesisMode{%
@@ -267,6 +277,7 @@
 \RequirePackage{array}
 \RequirePackage{tabularx}
 \RequirePackage{longtable}
+\newcommand*\caption@documentclass{standard}
 \RequirePackage[labelfont=bf,font=small]{caption}
 \RequirePackage{subcaption}
 \RequirePackage{tikz}
@@ -567,6 +578,12 @@
   \phantomsection
   \addcontentsline{toc}{chapter}{#1}%
   \chapter*{#1}%
+  \markboth{#1}{#1}%
+}
+
+\newcommand{\jaistaddstar}[1]{%
+  \phantomsection
+  \addcontentsline{toc}{chapter}{#1}%
   \markboth{#1}{#1}%
 }
 

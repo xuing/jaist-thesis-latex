@@ -44,18 +44,31 @@
 
 % --- 本文 ---
 \startjaistmain
-\include{chapters/01_introduction}
-\include{chapters/02_related_work}
-\include{chapters/03_method}
-\include{chapters/04_evaluation}
-\include{chapters/05_conclusion}
+\chapter{はじめに}\label{ch:intro}
+\input{chapters/01_introduction}
+
+\chapter{背景と関連研究}\label{ch:related}
+\input{chapters/02_related_work}
+
+\chapter{提案手法}\label{ch:method}
+\input{chapters/03_method}
+
+\chapter{実験・評価}\label{ch:eval}
+\input{chapters/04_evaluation}
+
+\chapter{おわりに}\label{ch:conclusion}
+\input{chapters/05_conclusion}
 
 % --- 後付け ---
+\chapter*{謝辞}
+\jaistaddstar{謝辞}
 \input{chapters/90_acknowledgments}
+
 \makejaistreferences
 \makejaistpublications
 
 \appendix
-\include{chapters/99_appendix}
+\chapter{補足資料}\label{app:supplementary}
+\input{chapters/99_appendix}
 
 \end{document}

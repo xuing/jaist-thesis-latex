@@ -556,6 +556,12 @@
   \markboth{#1}{#1}%
 }
 
+\newcommand{\jaistaddstar}[1]{%
+  \phantomsection
+  \addcontentsline{toc}{chapter}{#1}%
+  \markboth{#1}{#1}%
+}
+
 \newcommand{\makejaistkeywords}{%
   \par\vspace{1em}%
   \ifdefempty{\@jaistKeywords}{}{%

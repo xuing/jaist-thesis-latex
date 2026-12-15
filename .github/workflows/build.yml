@@ -92,7 +92,7 @@ jobs:
                   if ln.split()[-5] != "yes":
                       errors.append(f"{rel}: unembedded font: {ln}")
               log = pdf.with_suffix(".log").read_text(encoding="utf-8", errors="replace")
-              if re.search(r"Undefined control sequence|There were undefined references|Citation .* undefined|Missing character:|Overfull \\hbox|Unused global option", log):
+              if re.search(r"Undefined control sequence|There were undefined references|Citation .* undefined|Missing character:|Overfull \\hbox|Unused global option|LaTeX Font Warning|LaTeX Warning:|Package [a-zA-Z0-9_-]+ Warning:", log):
                   errors.append(f"{rel}: error/warning in build log")
               vp = subprocess.run(["verapdf", "-f", "2b", "--format", "mrr", str(pdf)], capture_output=True, text=True, check=False)
               reps = ET.fromstring(vp.stdout).findall(".//validationReport")
@@ -147,7 +147,7 @@ jobs:
             build/ja/phd-abstract/phd-abstract.pdf build/ja/phd-hearing/phd-hearing.pdf; do
             pdfinfo "$pdf" | grep -q 'Encrypted:.*no'
           done
-          ! grep -Eq 'Undefined control sequence|There were undefined references|Citation .* undefined|Missing character:|Overfull \\hbox|Unused global option' \
+          ! grep -Eq 'Undefined control sequence|There were undefined references|Citation .* undefined|Missing character:|Overfull \\hbox|Unused global option|LaTeX Font Warning|LaTeX Warning:|Package [a-zA-Z0-9_-]+ Warning:' \
             build/en/main/main.log build/en/main-lua/main-lua.log build/en/phd/main-phd-smoke.log \
             build/en/phd-abstract/phd-abstract.log build/en/phd-hearing/phd-hearing.log \
             build/ja/main/main.log build/ja/phd/main-phd-smoke.log \

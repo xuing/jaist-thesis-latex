@@ -21,14 +21,10 @@
 
 ## 博士学位申請向け付属ファイル
 
-`english/`・`japanese/` ともに博士学位申請要項の規則（博士表紙の `[希望取得学位]` 角括弧、主指導教員の職名省略、1 ページ・10 pt・約 45 行の英文要旨と 5 語以上のキーワード、協働教育プログラムの所定注記）に対応しており、`metadata.tex`・`chapters/00_abstract.tex`・`publications.bib` を共有する独立ファイルも同梱しています：
+`english/`・`japanese/` ともに JAIST 公式の博士学位申請要項の書式要件に準拠しており（[英語要項](https://www.jaist.ac.jp/education/degree-private/data/d.as-guide-e.pdf) / [日本語要項](https://www.jaist.ac.jp/education/degree-private/data/d.as-guide.pdf)）、`metadata.tex`・`chapters/00_abstract.tex`・`publications.bib` を共有する独立ファイルも同梱しています：
 
-- `phd-abstract.tex` —— 学位授与決定後に単独提出する「学位論文の内容の要旨」PDF（1 ページ、`latexmk phd-abstract.tex`）。
-- `phd-hearing.tex` —— 公聴会用博士学位論文概要テンプレート（目安 4 ページ程度・第 1〜3 部構成、`latexmk phd-hearing.tex`）。
-
-提出上の注意：
-- **博士課程：** 所定様式（様式 1〜4、様式 3・4 は該当者のみ）は学位申請時に提出します。学位授与決定後の最終提出では、PDF ファイル名を `paper, <学生番号>, <氏名>.pdf`・`abstract, <学生番号>, <氏名>.pdf` に変更し、別途指定の Word 版要旨（`.docx`）も提出してください。
-- **修士課程：** 公式の修士学位申請要項では大学配布テンプレートの使用（および学位別の発表概要テンプレート、情報公開承諾書・様式 5、該当する場合の独立要旨等の提出）が定められています。本リポジトリは公式規則に準拠した非公式テンプレートですので、大学配布ファイルそのものの使用が必要な場合は指導教員へご確認ください。
+- `phd-abstract.tex` —— 1 ページの英文要旨 PDF（`latexmk phd-abstract.tex`）。
+- `phd-hearing.tex` —— 公聴会用博士学位論文概要テンプレート（`latexmk phd-hearing.tex`）。
 
 ## 公式テンプレートとの違い
 
