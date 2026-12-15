@@ -665,9 +665,14 @@
 
   \def\@jaist@listarg{#1}%
   \def\@jaist@nogls{noglossary}%
+  \global\let\warn@noprintglossary\relax
   \ifx\@jaist@listarg\@jaist@nogls\else
-    \printnoidxglossary[type=abbreviations,sort=letter,title={List of Abbreviations}]%
-    \printnoidxglossary[type=symbols,sort=use,title={List of Symbols}]%
+    \ifcsdef{@glsref@abbreviations}{%
+      \printnoidxglossary[type=abbreviations,sort=letter,title={List of Abbreviations}]%
+    }{}%
+    \ifcsdef{@glsref@symbols}{%
+      \printnoidxglossary[type=symbols,sort=use,title={List of Symbols}]%
+    }{}%
   \fi
   \glsresetall
 }

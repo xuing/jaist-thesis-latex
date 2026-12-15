@@ -3,7 +3,6 @@ $ENV{'TZ'} = 'Asia/Tokyo';
 @default_files = ('main.tex');
 
 $bibtex_use = 2;
-$biber = 'biber %O %B';
 
 $pdf_mode = 4;
 $max_repeat = 7;
