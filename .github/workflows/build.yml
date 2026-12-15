@@ -1,4 +1,4 @@
-name: Build & Verify JAIST Thesis PDF
+name: Build & Verify JAIST Thesis PDFs
 
 on:
   push:
@@ -8,16 +8,16 @@ on:
 
 jobs:
   build-primary:
-    name: TeX Live 2026 + veraPDF PDF/A-2b
+    name: TeX Live Latest + veraPDF PDF/A-2b
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install Poppler & veraPDF
+      - name: Install Poppler, zip & veraPDF
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq poppler-utils default-jre-headless curl unzip
+          sudo apt-get install -y -qq poppler-utils default-jre-headless curl unzip zip
           curl -sSL https://software.verapdf.org/releases/verapdf-installer.zip -o /tmp/verapdf.zip
           unzip -q /tmp/verapdf.zip -d /tmp/verapdf-inst
           VERAPDF_INSTALLER=$(find /tmp/verapdf-inst -maxdepth 2 -type f -name 'verapdf-install' | head -n1)
@@ -26,57 +26,94 @@ jobs:
           sudo ln -sf /opt/verapdf/verapdf /usr/local/bin/verapdf
           verapdf --version
 
-      - name: Compile pdfLaTeX, LuaLaTeX, and PhD twoside draft smoke test
+      - name: Compile English & Japanese templates (MSc, RP, PhD smoke, standalone abstract & hearing) and release zips
         run: |
-          make USE_DOCKER=1 TEX_IMAGE=texlive/texlive:latest pdf lualatex
-          sed 's/degree=msc/degree=phd/; s/layout=oneside/layout=twoside/; s/examiners=false/examiners=true/; s/status=final/status=draft/' main.tex > main-phd-smoke.tex
-          docker run --rm -u $(id -u):$(id -g) -v "$(pwd):/work" -w /work texlive/texlive:latest latexmk -pdf -outdir=build main-phd-smoke.tex
-          rm -f main-phd-smoke.tex
+          make USE_DOCKER=1 TEX_IMAGE=texlive/texlive:latest english english-lualatex japanese dist
 
-      - name: Verify A4, embedded fonts, logs, and ISO 19005-2 (PDF/A-2b)
+          mkdir -p build/en/phd/chapters build/en/rp/chapters build/ja/phd/chapters build/ja/rp/chapters
+          sed 's/degree=msc/degree=phd/; s/layout=oneside/layout=twoside/; s/examiners=false/examiners=true/; s/status=final/status=draft/; s/\\input{metadata}/\\input{metadata}\n\\jaistCollabUniv{Partner University}/' english/main.tex > english/main-phd-smoke.tex
+          docker run --rm -u $(id -u):$(id -g) -e HOME=/texcache -v /tmp/jaist-texlive-cache:/texcache -v "$(pwd):/work" -w /work/english texlive/texlive:latest latexmk -pdf -outdir=../build/en/phd main-phd-smoke.tex
+          rm -f english/main-phd-smoke.tex
+
+          sed 's/degree=msc/degree=rp/' english/main.tex > english/main-rp-smoke.tex
+          docker run --rm -u $(id -u):$(id -g) -e HOME=/texcache -v /tmp/jaist-texlive-cache:/texcache -v "$(pwd):/work" -w /work/english texlive/texlive:latest latexmk -pdf -outdir=../build/en/rp main-rp-smoke.tex
+          rm -f english/main-rp-smoke.tex
+
+          sed 's/degree=msc/degree=phd/; s/layout=oneside/layout=twoside/; s/examiners=false/examiners=true/; s/status=final/status=draft/; s/\\input{metadata}/\\input{metadata}\n\\jaistCollabUniv{○○大学}/' japanese/main.tex > japanese/main-phd-smoke.tex
+          docker run --rm -u $(id -u):$(id -g) -e HOME=/texcache -v /tmp/jaist-texlive-cache:/texcache -v "$(pwd):/work" -w /work/japanese texlive/texlive:latest latexmk -lualatex -outdir=../build/ja/phd main-phd-smoke.tex
+          rm -f japanese/main-phd-smoke.tex
+
+          sed 's/degree=msc/degree=rp/' japanese/main.tex > japanese/main-rp-smoke.tex
+          docker run --rm -u $(id -u):$(id -g) -e HOME=/texcache -v /tmp/jaist-texlive-cache:/texcache -v "$(pwd):/work" -w /work/japanese texlive/texlive:latest latexmk -lualatex -outdir=../build/ja/rp main-rp-smoke.tex
+          rm -f japanese/main-rp-smoke.tex
+
+          mkdir -p /tmp/zip-ci/en /tmp/zip-ci/ja
+          unzip -q dist/jaist-thesis-en.zip -d /tmp/zip-ci/en
+          unzip -q dist/jaist-thesis-ja.zip -d /tmp/zip-ci/ja
+          docker run --rm -u $(id -u):$(id -g) -e HOME=/texcache -v /tmp/jaist-texlive-cache:/texcache -v /tmp/zip-ci/en:/work -w /work texlive/texlive:latest sh -c "latexmk main.tex && latexmk phd-abstract.tex && latexmk phd-hearing.tex"
+          docker run --rm -u $(id -u):$(id -g) -e HOME=/texcache -v /tmp/jaist-texlive-cache:/texcache -v /tmp/zip-ci/ja:/work -w /work texlive/texlive:latest sh -c "latexmk main.tex && latexmk phd-abstract.tex && latexmk phd-hearing.tex"
+
+      - name: Verify A4, embedded fonts, logs, page counts, and ISO 19005-2 (PDF/A-2b)
         run: |
           python3 - <<'PY'
           import re, subprocess, sys, xml.etree.ElementTree as ET
           from pathlib import Path
 
           A4_W, A4_H, TOL = 595.276, 841.890, 1.5
+          targets = [
+              ("build/en/main/main.pdf", None),
+              ("build/en/main-lua/main-lua.pdf", None),
+              ("build/en/phd/main-phd-smoke.pdf", None),
+              ("build/en/rp/main-rp-smoke.pdf", None),
+              ("build/en/phd-abstract/phd-abstract.pdf", 1),
+              ("build/en/phd-hearing/phd-hearing.pdf", None),
+              ("build/ja/main/main.pdf", None),
+              ("build/ja/phd/main-phd-smoke.pdf", None),
+              ("build/ja/rp/main-rp-smoke.pdf", None),
+              ("build/ja/phd-abstract/phd-abstract.pdf", 1),
+              ("build/ja/phd-hearing/phd-hearing.pdf", None),
+          ]
           errors = []
-          for name in ("main.pdf", "main-lua.pdf", "main-phd-smoke.pdf"):
-              pdf = Path("build") / name
+          for rel, exact_pages in targets:
+              pdf = Path(rel)
               info = subprocess.run(["pdfinfo", str(pdf)], capture_output=True, text=True, check=True).stdout
               meta = dict(line.split(":", 1) for line in info.splitlines() if ":" in line)
               pages = int(meta["Pages"].strip())
+              if exact_pages is not None and pages != exact_pages:
+                  errors.append(f"{rel}: expected {exact_pages} page(s), got {pages}")
               if meta["Encrypted"].strip().lower() != "no":
-                  errors.append(f"{name}: encrypted")
+                  errors.append(f"{rel}: encrypted")
               boxes = subprocess.run(["pdfinfo", "-f", "1", "-l", str(pages), str(pdf)], capture_output=True, text=True, check=True).stdout
               for pg, ws, hs in re.findall(r"Page\s+(\d+)\s+size:\s+([0-9.]+)\s+x\s+([0-9.]+)\s+pts", boxes):
                   if abs(float(ws) - A4_W) > TOL or abs(float(hs) - A4_H) > TOL:
-                      errors.append(f"{name} p.{pg}: non-A4 {ws}x{hs}")
+                      errors.append(f"{rel} p.{pg}: non-A4 {ws}x{hs}")
               fonts = subprocess.run(["pdffonts", str(pdf)], capture_output=True, text=True, check=True).stdout
               for ln in [x for x in fonts.splitlines()[2:] if x.strip()]:
                   if ln.split()[-5] != "yes":
-                      errors.append(f"{name}: unembedded font: {ln}")
-              log = (Path("build") / f"{pdf.stem}.log").read_text(encoding="utf-8", errors="replace")
-              if re.search(r"Undefined control sequence|There were undefined references|Citation .* undefined|Missing character:|Overfull \\hbox", log):
-                  errors.append(f"{name}: error/warning in build log")
+                      errors.append(f"{rel}: unembedded font: {ln}")
+              log = pdf.with_suffix(".log").read_text(encoding="utf-8", errors="replace")
+              if re.search(r"Undefined control sequence|There were undefined references|Citation .* undefined|Missing character:|Overfull \\hbox|Unused global option", log):
+                  errors.append(f"{rel}: error/warning in build log")
               vp = subprocess.run(["verapdf", "-f", "2b", "--format", "mrr", str(pdf)], capture_output=True, text=True, check=False)
               reps = ET.fromstring(vp.stdout).findall(".//validationReport")
               if not reps or any(r.attrib.get("isCompliant") != "true" for r in reps):
-                  errors.append(f"{name}: veraPDF PDF/A-2b non-compliant")
-              print(f"[CHECKED] {name} pages={pages}")
+                  errors.append(f"{rel}: veraPDF PDF/A-2b non-compliant")
+              print(f"[CHECKED] {rel} pages={pages}")
           if errors:
               sys.exit("\n".join(errors))
-          print("ALL CHECKS PASSED.")
+          print("ALL 11 PDF CHECKS + BOTH ZIP BUILDS PASSED.")
           PY
 
-      - name: Upload verified sample PDF
+      - name: Upload verified sample PDFs
         uses: actions/upload-artifact@v4
         with:
-          name: jaist-thesis-sample-pdf
-          path: build/main.pdf
+          name: jaist-thesis-sample-pdfs
+          path: |
+            build/en/main/main.pdf
+            build/ja/main/main.pdf
 
-  overleaf-compat-matrix:
-    name: Overleaf Compatibility (${{ matrix.label }})
+  texlive-compat-matrix:
+    name: TeX Live Compatibility (${{ matrix.label }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -93,9 +130,25 @@ jobs:
       - name: Install Poppler
         run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
 
-      - name: Build & verify on ${{ matrix.label }}
+      - name: Build & verify English and Japanese templates on ${{ matrix.label }}
         run: |
-          make USE_DOCKER=1 TEX_IMAGE=${{ matrix.image }} pdf lualatex
-          pdfinfo build/main.pdf | grep -q 'Encrypted:.*no'
-          pdfinfo build/main-lua.pdf | grep -q 'Encrypted:.*no'
-          ! grep -Eq 'Undefined control sequence|There were undefined references|Citation .* undefined|Missing character:|Overfull \\hbox' build/main.log build/main-lua.log
+          make USE_DOCKER=1 TEX_IMAGE=${{ matrix.image }} english english-lualatex japanese
+          mkdir -p build/en/phd/chapters build/ja/phd/chapters
+          sed 's/degree=msc/degree=phd/' english/main.tex > english/main-phd-smoke.tex
+          docker run --rm -u $(id -u):$(id -g) -e HOME=/texcache -v /tmp/jaist-texlive-cache:/texcache -v "$(pwd):/work" -w /work/english ${{ matrix.image }} latexmk -pdf -outdir=../build/en/phd main-phd-smoke.tex
+          rm -f english/main-phd-smoke.tex
+          sed 's/degree=msc/degree=phd/' japanese/main.tex > japanese/main-phd-smoke.tex
+          docker run --rm -u $(id -u):$(id -g) -e HOME=/texcache -v /tmp/jaist-texlive-cache:/texcache -v "$(pwd):/work" -w /work/japanese ${{ matrix.image }} latexmk -lualatex -outdir=../build/ja/phd main-phd-smoke.tex
+          rm -f japanese/main-phd-smoke.tex
+          for pdf in \
+            build/en/main/main.pdf build/en/main-lua/main-lua.pdf build/en/phd/main-phd-smoke.pdf \
+            build/en/phd-abstract/phd-abstract.pdf build/en/phd-hearing/phd-hearing.pdf \
+            build/ja/main/main.pdf build/ja/phd/main-phd-smoke.pdf \
+            build/ja/phd-abstract/phd-abstract.pdf build/ja/phd-hearing/phd-hearing.pdf; do
+            pdfinfo "$pdf" | grep -q 'Encrypted:.*no'
+          done
+          ! grep -Eq 'Undefined control sequence|There were undefined references|Citation .* undefined|Missing character:|Overfull \\hbox|Unused global option' \
+            build/en/main/main.log build/en/main-lua/main-lua.log build/en/phd/main-phd-smoke.log \
+            build/en/phd-abstract/phd-abstract.log build/en/phd-hearing/phd-hearing.log \
+            build/ja/main/main.log build/ja/phd/main-phd-smoke.log \
+            build/ja/phd-abstract/phd-abstract.log build/ja/phd-hearing/phd-hearing.log

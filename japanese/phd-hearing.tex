@@ -1,0 +1,28 @@
+%% 公聴会用博士学位論文概要（4ページ程度、博士学位申請要項 III.7）
+%% metadata.tex と publications.bib を main.tex と共有します。
+%% コンパイル：latexmk phd-hearing.tex（LuaLaTeX）
+
+\documentclass[
+  degree=phd,
+  mode=hearing,
+  status=final,
+]{jaist-thesis-ja}
+
+\input{metadata}
+\addbibresource{publications.bib}
+
+\begin{document}
+\makejaisthearingheader
+
+\section*{第1部：研究内容}
+研究の背景、目的、提案手法の概要、および主要な実験結果・成果が簡潔に伝わるように記述してください。第1部から第3部を通して全体で4ページ程度を目安にまとめます。
+
+必要に応じて、主要な数式、図、または評価表を簡潔に掲載してください。
+
+\section*{第2部：研究の意義}
+本研究の学術的水準、先行研究に対する独創性や新規性、および今後の学術的・社会的発展性について記述してください。
+
+\section*{第3部：研究業績}
+\makejaisthearingpublications
+
+\end{document}

@@ -1,0 +1,29 @@
+\chapter{実験・評価}
+\label{ch:eval}
+
+\section{実験設定}
+\label{sec:eval-setup}
+評価に用いたデータセット、ベンチマーク、計算機環境（\gls{cpu}、メモリ、ソフトウェア構成）、評価指標、およびベースライン設定を再現可能な水準で記述します。
+
+\section{主要な評価結果}
+\label{sec:eval-main}
+\zcref{tab:eval-main}は、\texttt{booktabs}と\texttt{siunitx}による小数点揃え数値表の例です。すべての数値をご自身の実験結果に置き換えてください。
+
+\begin{table}[htbp]
+  \centering
+  \caption{指標A（$\uparrow$）、指標B（$\downarrow$）、および処理時間の評価表プレースホルダ。太字は提案手法を示します。}
+  \label{tab:eval-main}
+  \begin{tabular}{@{}l S[table-format=2.1] S[table-format=2.1] S[table-format=2.2]@{}}
+    \toprule
+    手法 & {指標A（\% $\uparrow$）} & {指標B（\% $\downarrow$）} & {処理時間（\unit{\milli\second} $\downarrow$）} \\
+    \midrule
+    ベースラインA       & 78.4 & 18.6 & 12.40 \\
+    ベースラインB       & 84.1 & 11.2 &  8.75 \\
+    \textbf{\MethodName{}} & \bfseries 91.5 & \bfseries 4.3 & \bfseries 3.20 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{アブレーションと分析}
+\label{sec:eval-ablation}
+\qty{3.20}{\milli\second}や\num{1000}のように\texttt{siunitx}を用いると、単位表記や桁区切りを論文全体で統一できます。

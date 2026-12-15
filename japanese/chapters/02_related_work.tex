@@ -1,0 +1,31 @@
+\chapter{背景と関連研究}
+\label{ch:related}
+
+\section{基礎概念}
+\label{sec:related-bg}
+後続の章を理解するために必要な専門用語、理論的背景、および標準的な枠組みを説明します~\cite{knuth1984texbook,shannon1948mathematical}。
+
+\section{関連研究}
+\label{sec:related-prior}
+先行研究を単なる時系列ではなくアプローチ別に分類し、それぞれの長所とトレードオフを整理します~\cite{lamport1994latex}。
+
+\section{比較まとめ}
+\label{sec:related-cmp}
+\zcref{tab:related-cmp}は、\texttt{booktabs}と\texttt{tabularx}および判定記号マクロ（\cmark、\pmark、\xmark）を用いた比較表の例です。
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{代表的なアプローチの比較例。記号は完全対応（\cmark）、部分対応（\pmark）、非対応（\xmark）を表します。}
+  \label{tab:related-cmp}
+  \begin{tabularx}{\textwidth}{@{}Xcccc@{}}
+    \toprule
+    手法 & 基準A & 基準B & 基準C & 低負荷 \\
+    \midrule
+    ベースラインA~\cite{knuth1984texbook} & \xmark & \xmark & \cmark & \cmark \\
+    ベースラインB~\cite{lamport1994latex} & \cmark & \xmark & \pmark & \cmark \\
+    ベースラインC~\cite{shannon1948mathematical} & \cmark & \pmark & \cmark & \pmark \\
+    \textbf{\MethodName{}（提案）} & \textbf{\cmark} & \textbf{\cmark} & \textbf{\cmark} & \textbf{\cmark} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}

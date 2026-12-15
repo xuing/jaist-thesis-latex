@@ -1,5 +1,6 @@
-# Build output & LaTeX auxiliary artifacts
+# Build output, release zips & LaTeX auxiliary artifacts
 build/
+dist/
 *.aux
 *.bbl
 *.bcf

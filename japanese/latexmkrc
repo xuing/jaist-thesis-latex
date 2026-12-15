@@ -1,0 +1,6 @@
+$pdf_mode = 4;
+$lualatex = 'lualatex -interaction=nonstopmode -halt-on-error -file-line-error -synctex=1 %O %S';
+$biber = 'biber %O %S';
+$max_repeat = 7;
+$bibtex_use = 2;
+$clean_ext .= ' bbl bcf blg fdb_latexmk fls lof lot nav out run.xml snm synctex.gz toc xdv';

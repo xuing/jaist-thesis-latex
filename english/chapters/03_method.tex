@@ -15,7 +15,11 @@ Given parameters $\theta \in \ParamSet$, a processing operator is a function $f_
 For every valid input $x \in \InputSet$, the evaluated output $y = \Eval{f_{\theta}}(x) \in \OutputSet$ is accepted if and only if $c(x, y) = \top$ for all $c \in \ConfigSet$.
 \end{property}
 
-Refer to numbered definitions and properties automatically with \zcref{def:mapping} and \zcref{prop:consistency}.
+Refer to numbered definitions, properties, and equations automatically with \zcref{def:mapping}, \zcref{prop:consistency}, and \zcref{eq:obj}:
+\begin{align}
+  \theta^{\star} &= \arg\min_{\theta \in \ParamSet} \sum_{i=1}^{N} L\bigl(f_{\theta}(x_i), y_i\bigr), \label{eq:obj} \\
+  \text{subject to}\quad c\bigl(x_i, f_{\theta}(x_i)\bigr) &= \top \quad \forall c \in \ConfigSet,\; i \in \{1, \dots, N\}. \label{eq:constraint}
+\end{align}
 
 \section{Overall Architecture}
 \label{sec:method-arch}
@@ -52,7 +56,7 @@ Refer to numbered definitions and properties automatically with \zcref{def:mappi
 \label{sec:method-impl}
 \zcref{lst:example} demonstrates syntax-highlighted source code formatted with the template's \texttt{jaistcode} listing style.
 
-\begin{lstlisting}[language=Python, caption={Example Python snippet demonstrating the built-in listing style.}, label={lst:example}]
+\begin{lstlisting}[float=htbp, language=Python, caption={Example Python snippet demonstrating the built-in listing style.}, label={lst:example}]
 def process_batch(items, validator) -> list:
     """Filter items that satisfy all validation checks."""
     results = []

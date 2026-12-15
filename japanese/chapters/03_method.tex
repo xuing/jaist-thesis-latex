@@ -1,0 +1,67 @@
+\chapter{提案手法}
+\label{ch:method}
+
+\section{問題の定式化}
+\label{sec:method-model}
+\gls{sym:input}を入力空間、\gls{sym:output}を出力空間、\gls{sym:param}をパラメータ空間、\gls{sym:config}を実行時の制約条件の集合とします。以下の定義はご自身の数理モデルに置き換えてください。
+
+\begin{definition}[写像の例]
+\label{def:mapping}
+パラメータ $\theta \in \ParamSet$ が与えられたとき、処理作用素を関数 $f_{\theta} : \InputSet \to \OutputSet$ として定義し、各入力 $x \in \InputSet$ に対して制約述語 $c : \InputSet \times \OutputSet \to \{\top, \bot\}$（$c \in \ConfigSet$）を評価する。
+\end{definition}
+
+\begin{property}[一貫性]
+\label{prop:consistency}
+任意の妥当な入力 $x \in \InputSet$ に対して、評価結果 $y = \Eval{f_{\theta}}(x) \in \OutputSet$ は、すべての $c \in \ConfigSet$ について $c(x, y) = \top$ を満たすときに限り受理される。
+\end{property}
+
+番号付きの定義・性質・数式は、\zcref{def:mapping}、\zcref{prop:consistency}、\zcref{eq:obj}のように自動参照できます。
+\begin{align}
+  \theta^{\star} &= \arg\min_{\theta \in \ParamSet} \sum_{i=1}^{N} L\bigl(f_{\theta}(x_i), y_i\bigr), \label{eq:obj} \\
+  \text{subject to}\quad c\bigl(x_i, f_{\theta}(x_i)\bigr) &= \top \quad \forall c \in \ConfigSet,\; i \in \{1, \dots, N\}. \label{eq:constraint}
+\end{align}
+
+\section{全体構成}
+\label{sec:method-arch}
+\zcref{fig:arch}は、\texttt{figures/}配下に置いたTikZベクタ図を読み込む例です。ご自身のTikZ図や外部画像（PDF・PNG・JPG）に置き換えてください。
+
+\begin{figure}[htbp]
+  \centering
+  \input{figures/architecture}
+  \caption{TikZによるシステム構成図の例。}
+  \label{fig:arch}
+\end{figure}
+
+\section{アルゴリズム}
+\label{sec:method-algo}
+\zcref{alg:example}は、組み込みのアルゴリズム環境による擬似コードの例です。
+
+\begin{algorithm}[htbp]
+  \caption{処理手順の例}
+  \label{alg:example}
+  \begin{algorithmic}[1]
+    \Require 入力 $x \in \InputSet$、パラメータ $\theta \in \ParamSet$、制約集合 $\ConfigSet$
+    \Ensure 検証済み出力 $y \in \OutputSet$ または \textsc{Reject}
+    \State $y \gets f_{\theta}(x)$
+    \ForAll{$c \in \ConfigSet$}
+      \If{$c(x, y) = \bot$}
+        \State \Return \textsc{Reject}
+      \EndIf
+    \EndFor
+    \State \Return $y$
+  \end{algorithmic}
+\end{algorithm}
+
+\section{実装の詳細}
+\label{sec:method-impl}
+\zcref{lst:example}は、組み込みのコードスタイルを用いたソースコード掲載例です。
+
+\begin{lstlisting}[float=htbp, language=Python, caption={組み込みのコードスタイルを用いたPython実装例。}, label={lst:example}]
+def process_batch(items, validator) -> list:
+    """Filter items that satisfy all validation checks."""
+    results = []
+    for item in items:
+        if validator(item):
+            results.append(item)
+    return results
+\end{lstlisting}

@@ -1,0 +1,28 @@
+%% Abstract of Dissertation for Formal Hearing (~4 pages, JAIST Doctoral Guide III.7).
+%% Shares metadata.tex and publications.bib with main.tex.
+%% Compile with: latexmk phd-hearing.tex
+
+\documentclass[
+  degree=phd,
+  mode=hearing,
+  status=final,
+]{jaist-thesis}
+
+\input{metadata}
+\addbibresource{publications.bib}
+
+\begin{document}
+\makejaisthearingheader
+
+\section*{Part 1: Research Content}
+Summarize the research background, problem statement, primary objectives, proposed methodology, and main experimental results of your dissertation. Aim for roughly 4 pages across all three parts.
+
+Include key equations, concise tables, or compact figures if they help committee members and hearing attendees understand your core technical findings quickly.
+
+\section*{Part 2: Research Significance}
+Explain the academic level of your dissertation, its originality and novelty compared to prior studies, and its broader practical or theoretical potential for future research.
+
+\section*{Part 3: Research Accomplishment}
+\makejaisthearingpublications
+
+\end{document}

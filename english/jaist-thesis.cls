@@ -1,7 +1,8 @@
 %% jaist-thesis.cls — Unofficial English JAIST Thesis & Dissertation Class
 %% Options:
 %%   degree=msc|rp|phd           (default: msc)
-%%   layout=oneside|twoside      (default: oneside)
+%%   mode=thesis|abstract|hearing (default: thesis)
+%%   layout=oneside|twoside      (default: oneside; thesis mode only)
 %%   bindingoffset=<dim>         (default: 5mm when twoside, 0mm when oneside)
 %%   coverid=false|true          (default: false; hides student ID on public cover)
 %%   examiners=false|true        (default: false; optional committee block on cover)
@@ -9,7 +10,7 @@
 %%   colorlinks=false|true       (default: false; print-safe black links)
 
 \NeedsTeXFormat{LaTeX2e}[2022-06-01]
-\ProvidesClass{jaist-thesis}[2026/04/19 v1.0.0 JAIST Thesis Class]
+\ProvidesClass{jaist-thesis}[2026/04/19 v1.1.0 JAIST English Thesis Class]
 
 % Enable PDF/A-2b archival metadata on TeX Live 2025.06+ / 2026
 \IfFileExists{pdfmanagement.sty}{%
@@ -19,6 +20,7 @@
 
 \ExplSyntaxOn
 \tl_new:N   \g__jaist_degree_tl
+\tl_new:N   \g__jaist_mode_tl
 \tl_new:N   \g__jaist_layout_tl
 \tl_new:N   \g__jaist_binding_tl
 \bool_new:N \g__jaist_coverid_bool
@@ -27,6 +29,7 @@
 \bool_new:N \g__jaist_colorlinks_bool
 
 \tl_gset:Nn \g__jaist_degree_tl  { msc }
+\tl_gset:Nn \g__jaist_mode_tl    { thesis }
 \tl_gset:Nn \g__jaist_layout_tl  { oneside }
 \tl_gset:Nn \g__jaist_binding_tl { auto }
 
@@ -34,6 +37,8 @@
   {
     degree .choices:nn = { msc, rp, phd }
       { \tl_gset_eq:NN \g__jaist_degree_tl \l_keys_choice_tl },
+    mode .choices:nn = { thesis, abstract, hearing }
+      { \tl_gset_eq:NN \g__jaist_mode_tl \l_keys_choice_tl },
     layout .choices:nn = { oneside, twoside }
       { \tl_gset_eq:NN \g__jaist_layout_tl \l_keys_choice_tl },
     bindingoffset .tl_gset:N = \g__jaist_binding_tl,
@@ -58,6 +63,12 @@
   { \str_if_eq:VnTF \g__jaist_layout_tl { twoside } { #1 } { #2 } }
 \NewDocumentCommand{\jaistIfPhD}{+m+m}
   { \str_if_eq:VnTF \g__jaist_degree_tl { phd } { #1 } { #2 } }
+\NewDocumentCommand{\jaistIfThesisMode}{+m+m}
+  { \str_if_eq:VnTF \g__jaist_mode_tl { thesis } { #1 } { #2 } }
+\NewDocumentCommand{\jaistIfAbstractMode}{+m+m}
+  { \str_if_eq:VnTF \g__jaist_mode_tl { abstract } { #1 } { #2 } }
+\NewDocumentCommand{\jaistIfHearingMode}{+m+m}
+  { \str_if_eq:VnTF \g__jaist_mode_tl { hearing } { #1 } { #2 } }
 \NewDocumentCommand{\jaistIfCoverID}{+m+m}
   { \bool_if:NTF \g__jaist_coverid_bool { #1 } { #2 } }
 \NewDocumentCommand{\jaistIfExaminers}{+m+m}
@@ -83,16 +94,34 @@
         { phd } { Doctoral~Dissertation }
       }
   }
+
+\NewExpandableDocumentCommand{\jaistSubjectLabel}{}
+  {
+    \str_case:Vn \g__jaist_mode_tl
+      {
+        { thesis   } { \jaistDegreeLabel }
+        { abstract } { \jaistDegreeLabel\space Abstract }
+        { hearing  } { Abstract~of~Dissertation~for~Formal~Hearing }
+      }
+  }
 \ExplSyntaxOff
 
 % ============================================================================
 % 1. Base Class, Fonts & Page Geometry
 % ============================================================================
 \RequirePackage{iftex}
-\jaistIfTwoside{%
-  \LoadClass[12pt,a4paper,twoside,openright]{report}%
+\jaistIfThesisMode{%
+  \jaistIfTwoside{%
+    \LoadClass[12pt,a4paper,twoside,openright]{report}%
+  }{%
+    \LoadClass[12pt,a4paper,oneside]{report}%
+  }%
 }{%
-  \LoadClass[12pt,a4paper,oneside]{report}%
+  \jaistIfAbstractMode{%
+    \LoadClass[10pt,a4paper,oneside]{article}%
+  }{%
+    \LoadClass[11pt,a4paper,oneside]{article}%
+  }%
 }
 
 \ifluatex
@@ -103,33 +132,63 @@
   \RequirePackage{lmodern}
 \fi
 
-\jaistIfTwoside{%
-  \RequirePackage[
-    a4paper,
-    top=30mm,
-    bottom=30mm,
-    inner=30mm,
-    outer=25mm,
-    bindingoffset=\jaistBindingOffset,
-    headheight=15pt,
-    headsep=18pt,
-    footskip=26pt,
-  ]{geometry}
-  \RequirePackage{emptypage}
+\jaistIfThesisMode{%
+  \jaistIfTwoside{%
+    \RequirePackage[
+      a4paper,
+      top=30mm,
+      bottom=30mm,
+      inner=30mm,
+      outer=25mm,
+      bindingoffset=\jaistBindingOffset,
+      headheight=15pt,
+      headsep=18pt,
+      footskip=26pt,
+    ]{geometry}
+    \RequirePackage{emptypage}
+  }{%
+    \RequirePackage[
+      a4paper,
+      top=30mm,
+      bottom=30mm,
+      left=30mm,
+      right=30mm,
+      headheight=15pt,
+      headsep=18pt,
+      footskip=26pt,
+    ]{geometry}
+  }%
 }{%
-  \RequirePackage[
-    a4paper,
-    top=30mm,
-    bottom=30mm,
-    left=30mm,
-    right=30mm,
-    headheight=15pt,
-    headsep=18pt,
-    footskip=26pt,
-  ]{geometry}
+  \jaistIfAbstractMode{%
+    \RequirePackage[
+      a4paper,
+      top=25mm,
+      bottom=25mm,
+      left=20mm,
+      right=20mm,
+    ]{geometry}
+  }{%
+    \RequirePackage[
+      a4paper,
+      top=20mm,
+      bottom=20mm,
+      left=20mm,
+      right=20mm,
+      footskip=22pt,
+    ]{geometry}
+  }%
 }
+
 \RequirePackage{setspace}
-\setstretch{1.2}
+\jaistIfThesisMode{%
+  \setstretch{1.2}%
+}{%
+  \jaistIfAbstractMode{%
+    \setstretch{1.0}%
+  }{%
+    \setstretch{1.12}%
+  }%
+}
 
 % ============================================================================
 % 2. Metadata Defaults & Setters (override in metadata.tex)
@@ -139,6 +198,7 @@
 \newcommand{\@jaistStudentID}{0000000}
 \newcommand{\@jaistSupervisor}{Supervisor Name}
 \newcommand{\@jaistSupervisorTitle}{}
+\newcommand{\@jaistLab}{Your Laboratory Name}
 \newcommand{\@jaistMainExaminer}{Main Examiner Name}
 \newcommand{\@jaistExaminers}{}
 \newcommand{\@jaistDivision}{Division of Advanced Science and Technology}
@@ -153,6 +213,7 @@
 \newcommand{\jaistStudentID}[1]{\renewcommand{\@jaistStudentID}{#1}}
 \newcommand{\jaistSupervisor}[1]{\renewcommand{\@jaistSupervisor}{#1}}
 \newcommand{\jaistSupervisorTitle}[1]{\renewcommand{\@jaistSupervisorTitle}{#1}}
+\newcommand{\jaistLab}[1]{\renewcommand{\@jaistLab}{#1}}
 \newcommand{\jaistMainExaminer}[1]{\renewcommand{\@jaistMainExaminer}{#1}}
 \newcommand{\jaistExaminers}[1]{\renewcommand{\@jaistExaminers}{#1}}
 \newcommand{\jaistDivision}[1]{\renewcommand{\@jaistDivision}{#1}}
@@ -197,6 +258,7 @@
 \newcommand{\TODO}[1]{\textcolor{red}{\textbf{[TODO: #1]}}}
 
 \RequirePackage{graphicx}
+\RequirePackage{float}
 \RequirePackage{booktabs}
 \RequirePackage{multirow}
 \RequirePackage{array}
@@ -221,7 +283,11 @@
 }
 
 \RequirePackage{enumitem}
-\RequirePackage[chapter]{algorithm}
+\jaistIfThesisMode{%
+  \RequirePackage[chapter]{algorithm}%
+}{%
+  \RequirePackage{algorithm}%
+}
 \RequirePackage{algpseudocode}
 
 \RequirePackage{listings}
@@ -264,7 +330,7 @@
   citestyle=numeric-comp,
   sorting=none,
   defernumbers=true,
-  maxbibnames=6,
+  maxbibnames=99,
   isbn=false,
   eprint=true,
   doi=true,
@@ -281,12 +347,14 @@
 \RequirePackage{bookmark}
 \bookmarksetup{numbered,open,openlevel=1}
 
-\renewcommand*{\theHalgorithm}{\thechapter.\arabic{algorithm}}
-\AtBeginDocument{%
-  \@ifundefined{theHlstlisting}{}{%
-    \renewcommand*{\theHlstlisting}{\thechapter.\arabic{lstlisting}}%
+\jaistIfThesisMode{%
+  \renewcommand*{\theHalgorithm}{\thechapter.\arabic{algorithm}}%
+  \AtBeginDocument{%
+    \@ifundefined{theHlstlisting}{}{%
+      \renewcommand*{\theHlstlisting}{\thechapter.\arabic{lstlisting}}%
+    }%
   }%
-}
+}{}
 
 \RequirePackage{zref-clever}
 \zcsetup{lang=english,cap=true,abbrev=false}
@@ -301,15 +369,27 @@
 \zcRefTypeSetup{example}{Name-sg=Example,Name-pl=Examples}
 \zcRefTypeSetup{remark}{Name-sg=Remark,Name-pl=Remarks}
 
-\RequirePackage[
-  nomain,
-  abbreviations,
-  symbols,
-  nonumberlist,
-  nogroupskip,
-  toc=true,
-  section=chapter,
-]{glossaries-extra}
+\jaistIfThesisMode{%
+  \RequirePackage[
+    nomain,
+    abbreviations,
+    symbols,
+    nonumberlist,
+    nogroupskip,
+    toc=true,
+    section=chapter,
+  ]{glossaries-extra}%
+}{%
+  \RequirePackage[
+    nomain,
+    abbreviations,
+    symbols,
+    nonumberlist,
+    nogroupskip,
+    toc=false,
+    section=section,
+  ]{glossaries-extra}%
+}
 \setabbreviationstyle{long-short}
 \newglossarystyle{jaistlist}{
   \setglossarystyle{long}
@@ -325,43 +405,65 @@
   \renewcommand*{\glsgroupskip}{}%
 }
 \setglossarystyle{jaistlist}
-\makenoidxglossaries
+\jaistIfThesisMode{\makenoidxglossaries}{}
 
-\theoremstyle{definition}
-\newtheorem{definition}{Definition}[chapter]
-\newtheorem{example}{Example}[chapter]
-\theoremstyle{plain}
-\newtheorem{theorem}{Theorem}[chapter]
-\newtheorem{lemma}{Lemma}[chapter]
-\newtheorem{proposition}{Proposition}[chapter]
-\newtheorem{property}{Property}[chapter]
-\newtheorem{corollary}{Corollary}[chapter]
-\theoremstyle{remark}
-\newtheorem{remark}{Remark}[chapter]
+\jaistIfThesisMode{%
+  \theoremstyle{definition}
+  \newtheorem{definition}{Definition}[chapter]
+  \newtheorem{example}{Example}[chapter]
+  \theoremstyle{plain}
+  \newtheorem{theorem}{Theorem}[chapter]
+  \newtheorem{lemma}{Lemma}[chapter]
+  \newtheorem{proposition}{Proposition}[chapter]
+  \newtheorem{property}{Property}[chapter]
+  \newtheorem{corollary}{Corollary}[chapter]
+  \theoremstyle{remark}
+  \newtheorem{remark}{Remark}[chapter]
+}{%
+  \theoremstyle{definition}
+  \newtheorem{definition}{Definition}[section]
+  \newtheorem{example}{Example}[section]
+  \theoremstyle{plain}
+  \newtheorem{theorem}{Theorem}[section]
+  \newtheorem{lemma}{Lemma}[section]
+  \newtheorem{proposition}{Proposition}[section]
+  \newtheorem{property}{Property}[section]
+  \newtheorem{corollary}{Corollary}[section]
+  \theoremstyle{remark}
+  \newtheorem{remark}{Remark}[section]
+}
 
 % ============================================================================
 % 4. Headers, Draft Banner & PDF Metadata
 % ============================================================================
 \RequirePackage{fancyhdr}
-\fancypagestyle{jaistmain}{%
-  \fancyhf{}%
-  \jaistIfTwoside{%
-    \fancyhead[LE]{\small\nouppercase{\leftmark}}%
-    \fancyhead[RO]{\small\nouppercase{\rightmark}}%
-  }{%
-    \fancyhead[R]{\small\nouppercase{\leftmark}}%
+\jaistIfThesisMode{%
+  \fancypagestyle{jaistmain}{%
+    \fancyhf{}%
+    \jaistIfTwoside{%
+      \fancyhead[LE]{\small\nouppercase{\leftmark}}%
+      \fancyhead[RO]{\small\nouppercase{\rightmark}}%
+    }{%
+      \fancyhead[R]{\small\nouppercase{\leftmark}}%
+    }%
+    \fancyfoot[C]{\thepage}%
+    \renewcommand{\headrulewidth}{0.4pt}%
+    \renewcommand{\footrulewidth}{0pt}%
   }%
-  \fancyfoot[C]{\thepage}%
-  \renewcommand{\headrulewidth}{0.4pt}%
-  \renewcommand{\footrulewidth}{0pt}%
+  \fancypagestyle{plain}{%
+    \fancyhf{}%
+    \fancyfoot[C]{\thepage}%
+    \renewcommand{\headrulewidth}{0pt}%
+    \renewcommand{\footrulewidth}{0pt}%
+  }%
+  \pagestyle{jaistmain}%
+}{%
+  \jaistIfAbstractMode{%
+    \pagestyle{empty}%
+  }{%
+    \pagestyle{plain}%
+  }%
 }
-\fancypagestyle{plain}{%
-  \fancyhf{}%
-  \fancyfoot[C]{\thepage}%
-  \renewcommand{\headrulewidth}{0pt}%
-  \renewcommand{\footrulewidth}{0pt}%
-}
-\pagestyle{jaistmain}
 
 \jaistIfDraft{%
   \definecolor{jaistDraftColor}{RGB}{185,55,55}
@@ -379,7 +481,7 @@
   \hypersetup{
     pdftitle={\@jaistTitle},
     pdfauthor={\@jaistAuthor},
-    pdfsubject={\@jaistUniversity, \@jaistDivision\ — \jaistDegreeLabel},
+    pdfsubject={\@jaistUniversity, \@jaistDivision\ — \jaistSubjectLabel},
     pdfkeywords={\@jaistKeywords},
   }%
   \jaistIfColorLinks{%
@@ -410,24 +512,37 @@
       \vspace*{\fill}%
       {\large \jaistIfCoverID{\@jaistStudentID\quad}{}\@jaistAuthor\par}%
       \vspace*{\fill}%
-      \begin{tabular}{rl}%
-        Supervisor & \jaistIfPhD{\@jaistSupervisor}{\@jaistSupervisorFull}\\%
+      \jaistIfPhD{%
         \jaistIfExaminers{%
-          Main Examiner & \@jaistMainExaminer\\%
-          Examiners & \begin{tabular}[t]{@{}l@{}}\@jaistExaminers\end{tabular}\\%
-        }{}%
-      \end{tabular}\par%
+          \begin{tabular}{rl}%
+            Supervisor : & \@jaistSupervisor\\%
+            Main Examiner : & \@jaistMainExaminer\\%
+            Examiners : & \begin{tabular}[t]{@{}l@{}}\@jaistExaminers\end{tabular}\\%
+          \end{tabular}\par%
+        }{%
+          {\large Supervisor : \@jaistSupervisor\par}%
+        }%
+      }{%
+        \begin{tabular}{rl}%
+          Supervisor & \@jaistSupervisorFull\\%
+          \jaistIfExaminers{%
+            Main Examiner & \@jaistMainExaminer\\%
+            Examiners & \begin{tabular}[t]{@{}l@{}}\@jaistExaminers\end{tabular}\\%
+          }{}%
+        \end{tabular}\par%
+      }%
       \vspace*{\fill}%
       {\large
         \@jaistDivision\\
         \@jaistUniversity\\
-        \jaistIfPhD{\@jaistField}{(\@jaistField)}\par
+        \jaistIfPhD{[\@jaistField]}{(\@jaistField)}\par
       }%
       \vspace*{\fill}%
       {\large \@jaistDate\par}%
       \vspace*{\fill}%
     \end{center}%
   \end{titlepage}%
+  \@jaistClearPage
   \pagenumbering{roman}%
   \setcounter{page}{1}%
   \pagestyle{plain}%
@@ -448,20 +563,18 @@
   }%
 }
 
-% Abstract environment: standard chapter for MSc/RP; 10pt / ~45-line 1-page
-% layout for PhD per JAIST Doctoral Guide III-3-1(5).
+% Abstract environment:
+% - mode=thesis, degree=msc/rp: standard Abstract chapter
+% - mode=thesis, degree=phd: 1-page 10pt / ~45-line layout (25mm/20mm margins)
+%   bound immediately after cover page per JAIST Doctoral Guide III.3-1
+% - mode=abstract: standalone 1-page 10pt / ~45-line PDF per Guide III.3-2
 \newenvironment{jaistabstract}{%
-  \clearpage
-  \jaistIfPhD{%
-    \newgeometry{top=25mm,bottom=25mm,left=20mm,right=20mm}%
-    \thispagestyle{plain}%
-    \phantomsection
-    \addcontentsline{toc}{chapter}{Abstract}%
+  \jaistIfAbstractMode{%
     \begingroup
     \setstretch{1.0}%
     \fontsize{10pt}{15.72pt}\selectfont
     \begin{center}%
-      {\large\bfseries Abstract\par}%
+      {\bfseries Abstract\par}%
       \vspace{4pt}%
       {\bfseries \@jaistTitle\par}%
       \vspace{2pt}%
@@ -469,22 +582,48 @@
     \end{center}%
     \vspace{4pt}%
   }{%
-    \phantomsection
-    \addcontentsline{toc}{chapter}{Abstract}%
-    \chapter*{Abstract}%
+    \clearpage
+    \jaistIfPhD{%
+      \newgeometry{top=25mm,bottom=25mm,left=20mm,right=20mm}%
+      \thispagestyle{plain}%
+      \phantomsection
+      \addcontentsline{toc}{chapter}{Abstract}%
+      \begingroup
+      \setstretch{1.0}%
+      \fontsize{10pt}{15.72pt}\selectfont
+      \begin{center}%
+        {\bfseries Abstract\par}%
+        \vspace{4pt}%
+        {\bfseries \@jaistTitle\par}%
+        \vspace{2pt}%
+        {\@jaistAuthor\quad(\@jaistDivision)\par}%
+      \end{center}%
+      \vspace{4pt}%
+    }{%
+      \phantomsection
+      \addcontentsline{toc}{chapter}{Abstract}%
+      \chapter*{Abstract}%
+    }%
   }%
 }{%
   \par
-  \jaistIfPhD{%
+  \jaistIfAbstractMode{%
     \ifdefempty{\@jaistKeywords}{}{%
       \vspace{6pt}\noindent\textbf{Keywords: }\@jaistKeywords\par
     }%
     \endgroup
-    \clearpage
-    \restoregeometry
   }{%
-    \makejaistkeywords
-    \@jaistClearPage
+    \jaistIfPhD{%
+      \ifdefempty{\@jaistKeywords}{}{%
+        \vspace{6pt}\noindent\textbf{Keywords: }\@jaistKeywords\par
+      }%
+      \endgroup
+      \clearpage
+      \restoregeometry
+    }{%
+      \makejaistkeywords
+      \@jaistClearPage
+    }%
   }%
 }
 
@@ -494,7 +633,7 @@
   \addcontentsline{toc}{chapter}{Table of Contents}%
   \tableofcontents
   \ifdefempty{\@jaistCollabUniv}{}{%
-    \par\vspace{1em}\noindent\textit{Note: This research was conducted under the Collaborative Education Program between \@jaistUniversity{} and \@jaistCollabUniv.}\par
+    \par\vspace{1em}\noindent This \jaistIfPhD{dissertation}{thesis} was prepared according to the curriculum for the Collaborative Education Program organized by \@jaistUniversity{} and \@jaistCollabUniv.\par
   }%
 
   \@jaistClearPage
@@ -523,18 +662,51 @@
   \pagestyle{jaistmain}%
 }
 
+\newcommand{\makejaistreferences}{%
+  \@jaistClearPage
+  \phantomsection
+  \addcontentsline{toc}{chapter}{\bibname}%
+  \printbibliography[heading=bibliography,title={\bibname}]%
+}
+
 \newcommand{\makejaistpublications}[1][publications.bib]{%
   \jaistchapterstar{List of Publications}%
   \begin{refsection}[#1]%
     \begin{refcontext}[labelprefix=P]%
       \nocite{*}%
-      \begingroup
-        \defcounter{maxnames}{99}%
-        \printbibliography[heading=subbibliography,title={Journal Articles (Peer-Reviewed)},keyword=journal]%
-        \printbibliography[heading=subbibliography,title={International Conferences (Peer-Reviewed)},keyword=international,resetnumbers=false]%
-        \printbibliography[heading=subbibliography,title={Domestic Conferences and Symposia},keyword=domestic,resetnumbers=false]%
-        \printbibliography[heading=subbibliography,title={Other Publications},notkeyword=journal,notkeyword=international,notkeyword=domestic,resetnumbers=false]%
-      \endgroup
+      \printbibliography[heading=subbibliography,title={Journal Articles (Peer-Reviewed)},keyword=journal]%
+      \printbibliography[heading=subbibliography,title={International Conferences (Peer-Reviewed)},keyword=international,resetnumbers=false]%
+      \printbibliography[heading=subbibliography,title={Domestic Conferences and Symposia},keyword=domestic,resetnumbers=false]%
+      \printbibliography[heading=subbibliography,title={Other Publications},notkeyword=journal,notkeyword=international,notkeyword=domestic,resetnumbers=false]%
+    \end{refcontext}%
+  \end{refsection}%
+}
+
+% Formal Hearing Abstract helpers (mode=hearing, JAIST Doctoral Guide III.7)
+\newcommand{\makejaisthearingheader}{%
+  \begin{center}%
+    {\large\bfseries Abstract of Dissertation for Formal Hearing\par}%
+    \vspace{6pt}%
+    {\Large\bfseries \@jaistTitle\par}%
+  \end{center}%
+  \vspace{6pt}%
+  \noindent\begin{tabularx}{\textwidth}{@{}lX@{}}
+    \textbf{Intended Degree:} & Doctor of Philosophy (\@jaistField) \\
+    \textbf{Laboratory:}      & \@jaistLab \\
+    \textbf{Student Number:}  & \@jaistStudentID \\
+    \textbf{Name:}            & \@jaistAuthor \\
+  \end{tabularx}%
+  \par\vspace{4pt}\noindent\rule{\textwidth}{0.4pt}\par\vspace{8pt}%
+}
+
+\newcommand{\makejaisthearingpublications}[1][publications.bib]{%
+  \begin{refsection}[#1]%
+    \begin{refcontext}[labelprefix=P]%
+      \nocite{*}%
+      \printbibliography[heading=subbibliography,title={Journal Articles (Peer-Reviewed)},keyword=journal]%
+      \printbibliography[heading=subbibliography,title={International Conferences (Peer-Reviewed)},keyword=international,resetnumbers=false]%
+      \printbibliography[heading=subbibliography,title={Domestic Conferences and Symposia},keyword=domestic,resetnumbers=false]%
+      \printbibliography[heading=subbibliography,title={Other Publications},notkeyword=journal,notkeyword=international,notkeyword=domestic,resetnumbers=false]%
     \end{refcontext}%
   \end{refsection}%
 }

@@ -1,0 +1,61 @@
+%% オプション：
+%%   degree=msc | rp | phd         （修士論文 / 課題研究報告書 / 博士論文）
+%%   layout=oneside | twoside      （oneside = 電子提出用; twoside = 両面印刷用）
+%%   coverid=false | true          （false で表紙の学生番号を非表示）
+%%   examiners=false | true        （true で審査委員欄を表紙に追加）
+%%   status=final | draft          （draft で上部バナー・色付きリンク・TODOを表示）
+%%   colorlinks=false | true       （false で印刷向けの黒色リンク）
+
+\documentclass[
+  degree=msc,
+  layout=oneside,
+  examiners=false,
+  status=final,
+]{jaist-thesis-ja}
+
+\input{metadata}
+\addbibresource{references.bib}
+\addbibresource{publications.bib}
+
+% --- サンプルマクロ（自分の記法に置き換えてください） ---
+\newcommand{\MethodName}{\textsc{MethodX}}
+\newcommand{\InputSet}{\mathcal{X}}
+\newcommand{\OutputSet}{\mathcal{Y}}
+\newcommand{\ParamSet}{\Theta}
+\newcommand{\ConfigSet}{\mathcal{C}}
+
+% --- 略語・記号サンプル（本文中で \gls{...} を使うと一覧に自動追加） ---
+\newabbreviation{api}{API}{Application Programming Interface}
+\newabbreviation{cpu}{CPU}{Central Processing Unit}
+\newabbreviation{jaist}{JAIST}{Japan Advanced Institute of Science and Technology}
+\newabbreviation{pdf}{PDF}{Portable Document Format}
+
+\newglossaryentry{sym:input}{type=symbols,name={$\mathcal{X}$},sort={X},description={入力インスタンスの集合}}
+\newglossaryentry{sym:output}{type=symbols,name={$\mathcal{Y}$},sort={Y},description={出力結果の集合}}
+\newglossaryentry{sym:param}{type=symbols,name={$\Theta$},sort={Theta},description={モデルまたはアルゴリズムのパラメータ空間}}
+\newglossaryentry{sym:config}{type=symbols,name={$\mathcal{C}$},sort={C},description={実行時の制約条件の集合}}
+
+\begin{document}
+
+% --- 前付け ---
+\makejaistcover
+\input{chapters/00_abstract}
+\makejaistlists
+
+% --- 本文 ---
+\startjaistmain
+\include{chapters/01_introduction}
+\include{chapters/02_related_work}
+\include{chapters/03_method}
+\include{chapters/04_evaluation}
+\include{chapters/05_conclusion}
+
+% --- 後付け ---
+\input{chapters/90_acknowledgments}
+\makejaistreferences
+\makejaistpublications
+
+\appendix
+\include{chapters/99_appendix}
+
+\end{document}

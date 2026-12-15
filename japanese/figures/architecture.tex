@@ -1,0 +1,26 @@
+\begin{tikzpicture}[
+  node distance=9mm and 13mm,
+  box/.style={
+    rectangle, rounded corners=3pt, draw=jaistCodeKw, thick,
+    fill=jaistCodeBg, minimum width=22mm, minimum height=10mm,
+    align=center, font=\footnotesize\sffamily
+  },
+  core/.style={
+    rectangle, rounded corners=3pt, draw=jaistCodeStr, very thick,
+    fill=jaistCodeStr!10, minimum width=24mm, minimum height=12mm,
+    align=center, font=\footnotesize\sffamily\bfseries
+  },
+  arr/.style={-{Stealth[length=2.2mm]}, thick, draw=black!75}
+]
+  \node[box] (input) {入力\\データ};
+  \node[box, right=9mm of input] (prep) {前処理\\ステージ};
+  \node[core, right=of prep] (core) {提案手法\\モジュール};
+  \node[box, right=of core] (out) {出力\\結果};
+  \node[box, below=9mm of prep, draw=jaistCodeCom, fill=jaistCodeBg] (cfg) {設定\\パラメータ};
+
+  \draw[arr] (input) -- (prep);
+  \draw[arr] (prep) -- node[above=1pt, font=\scriptsize\sffamily] {特徴量} (core);
+  \draw[arr] (core) -- node[above=1pt, font=\scriptsize\sffamily] {検証済み} (out);
+  \draw[arr] (cfg) -- node[right=1pt, font=\scriptsize\sffamily] {設定値} (prep);
+  \draw[arr, dashed, draw=jaistCodeStr] (cfg) -| node[below=1pt, pos=0.28, font=\scriptsize\sffamily] {制約条件} (core);
+\end{tikzpicture}
