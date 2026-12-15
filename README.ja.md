@@ -31,11 +31,11 @@ JAIST 向けの非公式学位論文 LaTeX テンプレートです。
 
 ## 公式テンプレートではなく本テンプレートを使う理由
 
-[JAIST 公式テンプレート](https://www.jaist.ac.jp/education/degree-private/documents.html) は約 60 行の `.tex` ファイルが 1 つあるだけで、参考文献設定も PDF しおりも章分割も、博士用の要旨・公聴会ファイルもありません。そのまま書き始めると、執筆前の環境整備だけで何日もかかります。
+[JAIST 公式 LaTeX テンプレート](https://www.jaist.ac.jp/education/degree-private/documents.html) は約 60 行の単一 `.tex` ファイルで、参考文献設定・PDF しおり・章分割が含まれていません。
 
-本テンプレートは最新の学位申請要項（修士：[英語](https://www.jaist.ac.jp/education/degree-private/data/m.as-guide-e.pdf) / [日本語](https://www.jaist.ac.jp/education/degree-private/data/m.as-guide.pdf)、博士：[英語](https://www.jaist.ac.jp/education/degree-private/data/d.as-guide-e.pdf) / [日本語](https://www.jaist.ac.jp/education/degree-private/data/d.as-guide.pdf)）に合わせて表紙と製本順を揃えてあり、ZIP を開いたらすぐ執筆に入れます。
+本テンプレートは学位申請要項（修士：[英語](https://www.jaist.ac.jp/education/degree-private/data/m.as-guide-e.pdf) / [日本語](https://www.jaist.ac.jp/education/degree-private/data/m.as-guide.pdf)、博士：[英語](https://www.jaist.ac.jp/education/degree-private/data/d.as-guide-e.pdf) / [日本語](https://www.jaist.ac.jp/education/degree-private/data/d.as-guide.pdf)）に沿って表紙と製本順を揃えたうえで、以下を追加しています。
 
-- Overleaf でもローカルでも警告ゼロでビルドでき、提出用の PDF/A-2b を自動出力します（TeX Live 2025+ / Overleaf）。
+- Overleaf でもローカルでも警告ゼロでビルドでき、フォント埋め込み済みの保存用 PDF を出力します。
 - 修士・博士でパッケージを分けており、博士版には 1 ページ英文要旨と公聴会用概要も同梱しています。
 - 章ごとにファイルを分割済みで、`main.tex` から Overleaf のアウトライン移動やエディタの SyncTeX ジャンプが使えます。
 - IEEE 形式の参考文献と種別ごとの `[P1]` 研究業績一覧を自動生成し、博士論文と公聴会用概要で 1 つのファイルを共有できます。

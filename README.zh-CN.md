@@ -31,11 +31,11 @@ JAIST 非官方学位论文 LaTeX 模板。
 
 ## 为什么选择本模板而非学校官方模板
 
-[JAIST 官方模板](https://www.jaist.ac.jp/education/degree-private/documents.html) 只有一个约 60 行的 `.tex` 文件：没有参考文献配置、没有 PDF 书签、没有分章结构，也没有博士英文要旨和公听会概要，拿它写论文光配模板就能折腾好几天。
+[JAIST 官方 LaTeX 模板](https://www.jaist.ac.jp/education/degree-private/documents.html) 只有一个约 60 行的 `.tex` 文件，没有参考文献配置、没有 PDF 书签，也没有分章结构。
 
-本模板按最新学位申请要项（硕士：[英文](https://www.jaist.ac.jp/education/degree-private/data/m.as-guide-e.pdf) / [日文](https://www.jaist.ac.jp/education/degree-private/data/m.as-guide.pdf)；博士：[英文](https://www.jaist.ac.jp/education/degree-private/data/d.as-guide-e.pdf) / [日文](https://www.jaist.ac.jp/education/degree-private/data/d.as-guide.pdf)）对齐了封面和装订顺序，下完压缩包就能直接写正文：
+本模板按学位申请要项（硕士：[英文](https://www.jaist.ac.jp/education/degree-private/data/m.as-guide-e.pdf) / [日文](https://www.jaist.ac.jp/education/degree-private/data/m.as-guide.pdf)；博士：[英文](https://www.jaist.ac.jp/education/degree-private/data/d.as-guide-e.pdf) / [日文](https://www.jaist.ac.jp/education/degree-private/data/d.as-guide.pdf)）对齐封面与装订顺序，并补充了：
 
-- 上传 Overleaf 或本地直接编译，0 警告，自动输出符合提交要求的 PDF/A-2b（TeX Live 2025+ / Overleaf）。
+- 上传 Overleaf 或本地直接编译，0 警告，输出字体全部嵌入的归档 PDF。
 - 硕博分包，博士版直接带齐 1 页英文要旨和公听会概要。
 - 按章拆分文件，Overleaf 从 `main.tex` 可用左侧大纲跳章节，本地编辑器支持任意子文件编译与正反向跳转。
 - 自动生成 IEEE 参考文献和按类别分组的 `[P1]` 个人发表列表，博士主论文与公听会概要改一份就行。
