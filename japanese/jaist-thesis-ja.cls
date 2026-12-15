@@ -4,8 +4,8 @@
 %%   mode=thesis|abstract|hearing (default: thesis)
 %%   layout=oneside|twoside       (default: oneside; thesis mode only)
 %%   bindingoffset=<dim>          (default: 5mm when twoside, 0mm when oneside)
-%%   status=final|draft           (default: final; adds top DRAFT banner and colored links)
-%%   colorlinks=false|true        (default: false; print-safe black links)
+%%   status=final|draft           (default: final; adds top DRAFT banner and visible \TODO notes)
+%%   colorlinks=false|true        (default: false; false = black links, true = colored links)
 
 \NeedsTeXFormat{LaTeX2e}[2022-06-01]
 \ProvidesClass{jaist-thesis-ja}[2026/04/19 v1.1.0 JAIST Japanese Thesis Class]
@@ -517,11 +517,7 @@
   \jaistIfColorLinks{%
     \hypersetup{linkcolor=NavyBlue,citecolor=DarkGreen,urlcolor=MidnightBlue}%
   }{%
-    \jaistIfDraft{%
-      \hypersetup{linkcolor=NavyBlue,citecolor=DarkGreen,urlcolor=MidnightBlue}%
-    }{%
-      \hypersetup{linkcolor=black,citecolor=black,urlcolor=black}%
-    }%
+    \hypersetup{linkcolor=black,citecolor=black,urlcolor=black}%
   }%
 }
 

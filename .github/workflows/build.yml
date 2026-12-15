@@ -67,9 +67,9 @@ jobs:
           cp -r /tmp/ci-work/en-phd    /tmp/ci-work/en-phd-opts
           cp -r /tmp/ci-work/ja-master /tmp/ci-work/ja-rp
           cp -r /tmp/ci-work/ja-phd    /tmp/ci-work/ja-phd-opts
-          sed -i 's/degree=msc/degree=rp/' /tmp/ci-work/en-rp/main.tex /tmp/ci-work/ja-rp/main.tex
-          sed -i 's/layout=oneside/layout=twoside/; s/status=final/status=draft/; s/\\input{metadata}/\\input{metadata}\n\\jaistCollabUniv{Partner University}/' /tmp/ci-work/en-phd-opts/main.tex
-          sed -i 's/layout=oneside/layout=twoside/; s/status=final/status=draft/; s/\\input{metadata}/\\input{metadata}\n\\jaistCollabUniv{○○大学}/' /tmp/ci-work/ja-phd-opts/main.tex
+          sed -i 's/^  degree=msc,$/  degree=rp,/' /tmp/ci-work/en-rp/main.tex /tmp/ci-work/ja-rp/main.tex
+          sed -i 's/^  layout=oneside,$/  layout=twoside,/; s/^  status=final,$/  status=draft,\n  colorlinks=true,/; s/\\input{metadata}/\\input{metadata}\n\\jaistCollabUniv{Partner University}/' /tmp/ci-work/en-phd-opts/main.tex
+          sed -i 's/^  layout=oneside,$/  layout=twoside,/; s/^  status=final,$/  status=draft,\n  colorlinks=true,/; s/\\input{metadata}/\\input{metadata}\n\\jaistCollabUniv{○○大学}/' /tmp/ci-work/ja-phd-opts/main.tex
 
           mkdir -p /tmp/jaist-texlive-cache
           docker run --rm -u $(id -u):$(id -g) -e HOME=/texcache \
