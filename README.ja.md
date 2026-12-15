@@ -16,7 +16,7 @@ JAIST 向けの非公式学位論文 LaTeX テンプレートです。
 - **Overleaf。** ZIP をそのままアップロードするだけです。Integrations の Git 連携を使えば、自分の Agent に手伝ってもらうこともできます（笑）。
 - **ローカル。** ZIP を展開して `latexmk` を実行します（クローンした場合は `make`）。
 
-課題研究報告書は `main.tex` の `degree=msc` を `degree=rp` に変更します。
+課題研究の場合は、`main.tex` の `degree=msc` を `degree=rp` に変更するだけです。
 
 主なファイル：
 
