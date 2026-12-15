@@ -16,7 +16,12 @@ JAIST 向けの非公式学位論文 LaTeX テンプレートです。
 - **Overleaf。** ZIP をアップロードして **Recompile** を押します。
 - **ローカル。** ZIP を展開して `latexmk` を実行します（クローンした場合は `make`）。
 
-`metadata.tex` を編集し、`chapters/` に本文、`references.bib` に参考文献、`publications.bib` に研究業績を書きます。
+主なファイル：
+
+- `metadata.tex`（論文題目・氏名・指導教員などの書誌情報）
+- `chapters/`（要旨と各章の本文）
+- `references.bib`（参考文献）
+- `publications.bib`（研究業績一覧）
 
 課題研究報告書は `main.tex` の `degree=msc` を `degree=rp` に変更します。
 

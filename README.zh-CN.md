@@ -16,7 +16,12 @@ JAIST 非官方学位论文 LaTeX 模板。
 - **Overleaf。** 上传压缩包，直接点 **Recompile**。
 - **本地。** 解压后运行 `latexmk`（克隆仓库则运行 `make`）。
 
-填好 `metadata.tex`，在 `chapters/` 下写正文，参考文献放 `references.bib`，个人发表放 `publications.bib`。
+主要文件：
+
+- `metadata.tex`（论文题目、作者、导师等元数据）
+- `chapters/`（摘要与各章正文）
+- `references.bib`（参考文献）
+- `publications.bib`（个人发表列表）
 
 写硕士课题研究报告时，把 `main.tex` 里的 `degree=msc` 改成 `degree=rp`。
 
