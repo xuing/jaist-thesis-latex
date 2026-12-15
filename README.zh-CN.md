@@ -24,8 +24,11 @@ JAIST 非官方学位论文 LaTeX 模板。
 - `figures/`（图片与矢量图）
 - `references.bib`（参考文献）
 - `publications.bib`（个人发表列表）
-- `phd-abstract.tex`（仅博士包：1 页英文要旨）
-- `phd-hearing.tex`（仅博士包：公听会论文概要）
+
+仅博士包包含：
+
+- `phd-abstract.tex`（1 页英文要旨）
+- `phd-hearing.tex`（公听会论文概要）
 
 写硕士课题研究报告时，把 `main.tex` 里的 `degree=msc` 改成 `degree=rp`。
 

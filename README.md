@@ -24,8 +24,11 @@ Key files:
 - `figures/` (images and TikZ figures)
 - `references.bib` (bibliography)
 - `publications.bib` (your publications)
-- `phd-abstract.tex` (PhD only: 1-page English abstract)
-- `phd-hearing.tex` (PhD only: formal hearing abstract)
+
+PhD zips also include:
+
+- `phd-abstract.tex` (1-page English abstract)
+- `phd-hearing.tex` (formal hearing abstract)
 
 For a Research Project Report, change `degree=msc` to `degree=rp` in `main.tex`.
 

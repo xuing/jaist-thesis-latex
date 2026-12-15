@@ -24,8 +24,11 @@ JAIST 向けの非公式学位論文 LaTeX テンプレートです。
 - `figures/`（画像・TikZ ベクタ図）
 - `references.bib`（参考文献）
 - `publications.bib`（研究業績一覧）
-- `phd-abstract.tex`（博士版のみ：1 ページ英文要旨）
-- `phd-hearing.tex`（博士版のみ：公聴会用論文概要）
+
+博士版のみ収録：
+
+- `phd-abstract.tex`（1 ページ英文要旨）
+- `phd-hearing.tex`（公聴会用論文概要）
 
 課題研究報告書は `main.tex` の `degree=msc` を `degree=rp` に変更します。
 
