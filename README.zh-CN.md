@@ -2,7 +2,7 @@
 
 [English](README.md) | 中文 | [日本語](README.ja.md)
 
-北陆先端科学技术大学院大学（JAIST）非官方英文与日文 LaTeX 模板，支持硕士论文、课题研究报告与博士论文。
+JAIST 非官方学位论文 LaTeX 模板。
 
 ## 下载
 

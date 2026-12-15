@@ -2,7 +2,7 @@
 
 English | [中文](README.zh-CN.md) | [日本語](README.ja.md)
 
-Unofficial English and Japanese LaTeX templates for Master's theses, research project reports, and PhD dissertations at JAIST.
+Unofficial LaTeX thesis templates for JAIST.
 
 ## Download
 
