@@ -16,7 +16,9 @@ Unofficial LaTeX thesis templates for JAIST.
 - **Overleaf.** Upload your zip and click **Recompile**.
 - **Local.** Unzip and run `latexmk` (or `make` in a cloned repo).
 
-Edit `metadata.tex`, write your chapters under `chapters/`, put citations in `references.bib`, and list your papers in `publications.bib`. For a Research Project Report, change `degree=msc` to `degree=rp` in `main.tex`.
+Edit `metadata.tex`, write your chapters under `chapters/`, put citations in `references.bib`, and list your papers in `publications.bib`.
+
+For a Research Project Report, change `degree=msc` to `degree=rp` in `main.tex`.
 
 ## Doctoral extras
 
