@@ -14,10 +14,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install Poppler, zip & veraPDF
+      - name: Install Poppler & veraPDF
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq poppler-utils default-jre-headless curl unzip zip
+          sudo apt-get install -y -qq poppler-utils default-jre-headless curl unzip
           curl -sSL https://software.verapdf.org/releases/verapdf-installer.zip -o /tmp/verapdf.zip
           unzip -q /tmp/verapdf.zip -d /tmp/verapdf-inst
           VERAPDF_INSTALLER=$(find /tmp/verapdf-inst -maxdepth 2 -type f -name 'verapdf-install' | head -n1)
@@ -47,11 +47,45 @@ jobs:
           docker run --rm -u $(id -u):$(id -g) -e HOME=/texcache -v /tmp/jaist-texlive-cache:/texcache -v "$(pwd):/work" -w /work/japanese texlive/texlive:latest latexmk -lualatex -outdir=../build/ja/rp main-rp-smoke.tex
           rm -f japanese/main-rp-smoke.tex
 
-          mkdir -p /tmp/zip-ci/en /tmp/zip-ci/ja
-          unzip -q dist/jaist-thesis-en.zip -d /tmp/zip-ci/en
-          unzip -q dist/jaist-thesis-ja.zip -d /tmp/zip-ci/ja
-          docker run --rm -u $(id -u):$(id -g) -e HOME=/texcache -v /tmp/jaist-texlive-cache:/texcache -v /tmp/zip-ci/en:/work -w /work texlive/texlive:latest sh -c "latexmk main.tex && latexmk phd-abstract.tex && latexmk phd-hearing.tex"
-          docker run --rm -u $(id -u):$(id -g) -e HOME=/texcache -v /tmp/jaist-texlive-cache:/texcache -v /tmp/zip-ci/ja:/work -w /work texlive/texlive:latest sh -c "latexmk main.tex && latexmk phd-abstract.tex && latexmk phd-hearing.tex"
+          rm -rf /tmp/zip-ci
+          mkdir -p /tmp/zip-ci/en-master /tmp/zip-ci/en-phd /tmp/zip-ci/ja-master /tmp/zip-ci/ja-phd
+          unzip -q dist/jaist-thesis-en-master.zip -d /tmp/zip-ci/en-master
+          unzip -q dist/jaist-thesis-en-phd.zip -d /tmp/zip-ci/en-phd
+          unzip -q dist/jaist-thesis-ja-master.zip -d /tmp/zip-ci/ja-master
+          unzip -q dist/jaist-thesis-ja-phd.zip -d /tmp/zip-ci/ja-phd
+          test ! -e /tmp/zip-ci/en-master/phd-abstract.tex
+          test ! -e /tmp/zip-ci/en-master/phd-hearing.tex
+          test ! -e /tmp/zip-ci/ja-master/phd-abstract.tex
+          test ! -e /tmp/zip-ci/ja-master/phd-hearing.tex
+          grep -q '^  degree=msc,' /tmp/zip-ci/en-master/main.tex
+          grep -q '^  degree=msc,' /tmp/zip-ci/ja-master/main.tex
+          if grep -q 'phd' /tmp/zip-ci/en-master/main.tex /tmp/zip-ci/ja-master/main.tex; then exit 1; fi
+          grep -q '^  degree=phd,' /tmp/zip-ci/en-phd/main.tex
+          grep -q '^  degree=phd,' /tmp/zip-ci/ja-phd/main.tex
+          if grep -q 'degree=msc\|degree=rp' /tmp/zip-ci/en-phd/main.tex /tmp/zip-ci/ja-phd/main.tex; then exit 1; fi
+          docker run --rm -u $(id -u):$(id -g) -e HOME=/texcache -v /tmp/jaist-texlive-cache:/texcache -v /tmp/zip-ci:/work texlive/texlive:latest sh -c '
+            set -e
+            biber --version >/dev/null
+            (cd /work/en-master && latexmk) & p1=$!
+            (cd /work/en-phd && latexmk && latexmk phd-abstract.tex && latexmk phd-hearing.tex) & p2=$!
+            (cd /work/ja-master && latexmk -pdf main.tex) & p3=$!
+            (cd /work/ja-phd && latexmk && latexmk phd-abstract.tex && latexmk phd-hearing.tex) & p4=$!
+            wait "$p1"
+            wait "$p2"
+            wait "$p3"
+            wait "$p4"
+          '
+          for pdf in \
+            /tmp/zip-ci/en-master/main.pdf /tmp/zip-ci/en-phd/main.pdf /tmp/zip-ci/en-phd/phd-abstract.pdf /tmp/zip-ci/en-phd/phd-hearing.pdf \
+            /tmp/zip-ci/ja-master/main.pdf /tmp/zip-ci/ja-phd/main.pdf /tmp/zip-ci/ja-phd/phd-abstract.pdf /tmp/zip-ci/ja-phd/phd-hearing.pdf; do
+            test -s "$pdf"
+            log="${pdf%.pdf}.log"
+            test -s "$log"
+            if grep -Eq '! LaTeX Error|Emergency stop|Undefined control sequence|There were undefined references|Citation .* undefined|Missing character:|Overfull \\hbox|Unused global option|LaTeX Font Warning|LaTeX Warning:|Package [a-zA-Z0-9_-]+ Warning:' "$log"; then
+              echo "Build error/warning in $log" >&2
+              exit 1
+            fi
+          done
 
       - name: Verify A4, embedded fonts, logs, page counts, and ISO 19005-2 (PDF/A-2b)
         run: |
@@ -92,7 +126,7 @@ jobs:
                   if ln.split()[-5] != "yes":
                       errors.append(f"{rel}: unembedded font: {ln}")
               log = pdf.with_suffix(".log").read_text(encoding="utf-8", errors="replace")
-              if re.search(r"Undefined control sequence|There were undefined references|Citation .* undefined|Missing character:|Overfull \\hbox|Unused global option|LaTeX Font Warning|LaTeX Warning:|Package [a-zA-Z0-9_-]+ Warning:", log):
+              if re.search(r"! LaTeX Error|Emergency stop|Undefined control sequence|There were undefined references|Citation .* undefined|Missing character:|Overfull \\hbox|Unused global option|LaTeX Font Warning|LaTeX Warning:|Package [a-zA-Z0-9_-]+ Warning:", log):
                   errors.append(f"{rel}: error/warning in build log")
               vp = subprocess.run(["verapdf", "-f", "2b", "--format", "mrr", str(pdf)], capture_output=True, text=True, check=False)
               reps = ET.fromstring(vp.stdout).findall(".//validationReport")
@@ -101,7 +135,7 @@ jobs:
               print(f"[CHECKED] {rel} pages={pages}")
           if errors:
               sys.exit("\n".join(errors))
-          print("ALL 11 PDF CHECKS + BOTH ZIP BUILDS PASSED.")
+          print("ALL 11 PDF CHECKS + ALL 4 ZIP BUILDS PASSED.")
           PY
 
       - name: Upload verified sample PDFs
@@ -147,8 +181,14 @@ jobs:
             build/ja/phd-abstract/phd-abstract.pdf build/ja/phd-hearing/phd-hearing.pdf; do
             pdfinfo "$pdf" | grep -q 'Encrypted:.*no'
           done
-          ! grep -Eq 'Undefined control sequence|There were undefined references|Citation .* undefined|Missing character:|Overfull \\hbox|Unused global option|LaTeX Font Warning|LaTeX Warning:|Package [a-zA-Z0-9_-]+ Warning:' \
+          for log in \
             build/en/main/main.log build/en/main-lua/main-lua.log build/en/phd/main-phd-smoke.log \
             build/en/phd-abstract/phd-abstract.log build/en/phd-hearing/phd-hearing.log \
             build/ja/main/main.log build/ja/phd/main-phd-smoke.log \
-            build/ja/phd-abstract/phd-abstract.log build/ja/phd-hearing/phd-hearing.log
+            build/ja/phd-abstract/phd-abstract.log build/ja/phd-hearing/phd-hearing.log; do
+            test -s "$log"
+            if grep -Eq '! LaTeX Error|Emergency stop|Undefined control sequence|There were undefined references|Citation .* undefined|Missing character:|Overfull \\hbox|Unused global option|LaTeX Font Warning|LaTeX Warning:|Package [a-zA-Z0-9_-]+ Warning:' "$log"; then
+              echo "Build error/warning in $log" >&2
+              exit 1
+            fi
+          done
