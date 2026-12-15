@@ -39,6 +39,6 @@ This template follows the official cover, page order, and Degree Application Gui
 - Splits your thesis by chapter, with Overleaf outline navigation from `main.tex` and editor jump-to-PDF from any chapter file.
 - Generates IEEE references and a grouped `[P1]` publication list automatically.
 - Includes PDF bookmarks, automatic cross-references, auto-hiding abbreviation/symbol lists, and working examples for figures, tables, math, theorems, algorithms, and code.
-- Switches Research Project titles, two-sided print, draft mode, colored links, and Collaborative Education Program notices in one line.
+- Supports draft mode (top date banner and `\TODO` markers) and two-sided print layout.
 
 Inspired by [linwest/JAISTthesisLaTeX](https://github.com/linwest/JAISTthesisLaTeX), updated for current TeX Live, Overleaf, and JAIST guidelines.

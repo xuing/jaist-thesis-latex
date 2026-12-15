@@ -39,6 +39,6 @@ JAIST 非官方学位论文 LaTeX 模板。
 - 按章拆分文件，Overleaf 从 `main.tex` 可用左侧大纲跳章节，本地编辑器支持任意子文件编译与正反向跳转。
 - 自动生成 IEEE 参考文献和按类别分组的 `[P1]` 个人发表列表。
 - 配好了 PDF 书签、自动交叉引用、没用到自动隐藏的缩写/符号表，以及图、表、公式、定理、伪代码、代码高亮示例。
-- 课题研究报告、双面装订、草稿模式（日期条 + `\TODO`）、彩色链接、协同教育项目声明全是一行切换。
+- 支持草稿模式（顶部日期标记与 `\TODO` 提示）和双面装订排版。
 
 受 [linwest/JAISTthesisLaTeX](https://github.com/linwest/JAISTthesisLaTeX) 启发，面向新版 TeX Live、Overleaf 和现行 JAIST 学位申请要项重新整理与完善。
