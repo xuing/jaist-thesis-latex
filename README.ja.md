@@ -18,8 +18,10 @@ JAIST 向けの非公式学位論文 LaTeX テンプレートです。
 
 主なファイル：
 
+- `main.tex`（メインファイル：オプション設定・マクロ・略語/記号定義・章構成）
 - `metadata.tex`（論文題目・氏名・指導教員などの書誌情報）
 - `chapters/`（要旨と各章の本文）
+- `figures/`（画像・TikZ ベクタ図）
 - `references.bib`（参考文献）
 - `publications.bib`（研究業績一覧）
 - `phd-abstract.tex`（博士版のみ：1 ページ英文要旨）

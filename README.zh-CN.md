@@ -18,8 +18,10 @@ JAIST 非官方学位论文 LaTeX 模板。
 
 主要文件：
 
+- `main.tex`（主入口：选项开关、自定义宏、缩写/符号定义与章节顺序）
 - `metadata.tex`（论文题目、作者、导师等元数据）
 - `chapters/`（摘要与各章正文）
+- `figures/`（图片与矢量图）
 - `references.bib`（参考文献）
 - `publications.bib`（个人发表列表）
 - `phd-abstract.tex`（仅博士包：1 页英文要旨）

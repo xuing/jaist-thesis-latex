@@ -18,8 +18,10 @@ Unofficial LaTeX thesis templates for JAIST.
 
 Key files:
 
+- `main.tex` (main entry point: options, macros, abbreviations/symbols, and chapter order)
 - `metadata.tex` (title, author, supervisor, and other metadata)
 - `chapters/` (abstract and chapters)
+- `figures/` (images and TikZ figures)
 - `references.bib` (bibliography)
 - `publications.bib` (your publications)
 - `phd-abstract.tex` (PhD only: 1-page English abstract)
