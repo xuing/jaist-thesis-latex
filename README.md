@@ -31,13 +31,15 @@ For a Research Project Report, change `degree=msc` to `degree=rp` in `main.tex`.
 
 ## Why use this instead of the official template
 
-Built around the [official JAIST templates](https://www.jaist.ac.jp/education/degree-private/documents.html) and Degree Application Guides (Master's: [EN](https://www.jaist.ac.jp/education/degree-private/data/m.as-guide-e.pdf) / [JA](https://www.jaist.ac.jp/education/degree-private/data/m.as-guide.pdf); PhD: [EN](https://www.jaist.ac.jp/education/degree-private/data/d.as-guide-e.pdf) / [JA](https://www.jaist.ac.jp/education/degree-private/data/d.as-guide.pdf)), this repo keeps the official cover structure and front-matter order while saving setup work:
+The [official JAIST template](https://www.jaist.ac.jp/education/degree-private/documents.html) is just a 60-line `.tex` file: no bibliography setup, no PDF bookmarks, no chapter files, and no PhD submission documents. Using it as-is means spending days wiring up basic thesis features before writing a page.
 
-- Compiles out of the box on Overleaf and local TeX Live with 0 warnings (PDF/A-2b on TeX Live 2025+ and Overleaf).
-- Separate Master's and PhD zips (including the PhD 1-page English abstract and formal hearing abstract), with one-line switches for Research Project reports, two-sided print, draft mode, and Collaborative Education Program notices.
-- Multi-file chapter layout with Overleaf outline navigation from `main.tex` and editor jump-to-PDF from any chapter file.
-- Automatic IEEE bibliography and grouped `[P1]` publication list shared between the thesis and PhD hearing abstract.
-- Clickable PDF bookmarks, automatic cross-references for figures/tables/chapters/equations, and abbreviation/symbol lists that hide cleanly when unused.
-- Ready-to-copy examples for figures, subfigures, tables, equations, theorems, algorithms, and code listings.
+This template matches the official cover, page order, and Degree Application Guides (Master's: [EN](https://www.jaist.ac.jp/education/degree-private/data/m.as-guide-e.pdf) / [JA](https://www.jaist.ac.jp/education/degree-private/data/m.as-guide.pdf); PhD: [EN](https://www.jaist.ac.jp/education/degree-private/data/d.as-guide-e.pdf) / [JA](https://www.jaist.ac.jp/education/degree-private/data/d.as-guide.pdf)), so you can download a zip and start writing:
 
-Inspired by [linwest/JAISTthesisLaTeX](https://github.com/linwest/JAISTthesisLaTeX), and updated for modern TeX Live, Overleaf, and current JAIST guidelines.
+- Compiles on Overleaf and local TeX Live with 0 warnings and exports PDF/A-2b (TeX Live 2025+ / Overleaf).
+- Ships separate Master's and PhD zips, with the PhD 1-page English abstract and formal hearing abstract ready to fill in.
+- Splits your thesis by chapter, with Overleaf outline navigation from `main.tex` and editor jump-to-PDF from any chapter file.
+- Generates IEEE references and a grouped `[P1]` publication list automatically, shared between the PhD thesis and hearing abstract.
+- Includes PDF bookmarks, automatic cross-references, auto-hiding abbreviation/symbol lists, and working examples for figures, tables, math, theorems, algorithms, and code.
+- Switches Research Project titles, two-sided print, draft mode, colored links, and Collaborative Education Program notices in one line.
+
+Inspired by [linwest/JAISTthesisLaTeX](https://github.com/linwest/JAISTthesisLaTeX), updated for current TeX Live, Overleaf, and JAIST guidelines.

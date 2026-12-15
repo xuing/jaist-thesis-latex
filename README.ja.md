@@ -31,13 +31,15 @@ JAIST 向けの非公式学位論文 LaTeX テンプレートです。
 
 ## 公式テンプレートではなく本テンプレートを使う理由
 
-[JAIST 公式テンプレート](https://www.jaist.ac.jp/education/degree-private/documents.html) と学位申請要項（修士：[英語](https://www.jaist.ac.jp/education/degree-private/data/m.as-guide-e.pdf) / [日本語](https://www.jaist.ac.jp/education/degree-private/data/m.as-guide.pdf)、博士：[英語](https://www.jaist.ac.jp/education/degree-private/data/d.as-guide-e.pdf) / [日本語](https://www.jaist.ac.jp/education/degree-private/data/d.as-guide.pdf)）に沿った表紙構成と製本順序を保ちながら、執筆時の手間を減らしています。
+[JAIST 公式テンプレート](https://www.jaist.ac.jp/education/degree-private/documents.html) は約 60 行の `.tex` ファイルが 1 つあるだけで、参考文献設定も PDF しおりも章分割も、博士用の要旨・公聴会ファイルもありません。そのまま書き始めると、執筆前の環境整備だけで何日もかかります。
 
-- Overleaf・ローカル環境のいずれでもそのまま警告ゼロでビルドでき、TeX Live 2025+ と Overleaf では PDF/A-2b を自動出力します。
-- 修士・博士別パッケージ（博士版は 1 ページ英文要旨・公聴会用概要を同梱）に加え、課題研究報告書・両面印刷・草稿モード・協働教育プログラム注記を 1 行で切り替えられます。
-- 章ごとに分割した構成で、`main.tex` から Overleaf のアウトライン移動やエディタの SyncTeX ジャンプが使えます。
-- IEEE 形式の参考文献と種別ごとの `[P1]` 研究業績一覧を自動生成し、博士論文と公聴会用概要で共有できます。
-- PDF しおり、図表・章節・数式の自動相互参照に加え、未使用時は自動で隠れる略語表・記号表を備えています。
-- 図・サブ図・表・数式・定理・アルゴリズム・ソースコードの実例をそのままコピーして使えます。
+本テンプレートは最新の学位申請要項（修士：[英語](https://www.jaist.ac.jp/education/degree-private/data/m.as-guide-e.pdf) / [日本語](https://www.jaist.ac.jp/education/degree-private/data/m.as-guide.pdf)、博士：[英語](https://www.jaist.ac.jp/education/degree-private/data/d.as-guide-e.pdf) / [日本語](https://www.jaist.ac.jp/education/degree-private/data/d.as-guide.pdf)）に合わせて表紙と製本順を揃えてあり、ZIP を開いたらすぐ執筆に入れます。
 
-本プロジェクトは [linwest/JAISTthesisLaTeX](https://github.com/linwest/JAISTthesisLaTeX) に着想を得て、最新の TeX Live・Overleaf および現行の JAIST 学位申請要項に合わせて更新・改良したものです。
+- Overleaf でもローカルでも警告ゼロでビルドでき、提出用の PDF/A-2b を自動出力します（TeX Live 2025+ / Overleaf）。
+- 修士・博士でパッケージを分けており、博士版には 1 ページ英文要旨と公聴会用概要も同梱しています。
+- 章ごとにファイルを分割済みで、`main.tex` から Overleaf のアウトライン移動やエディタの SyncTeX ジャンプが使えます。
+- IEEE 形式の参考文献と種別ごとの `[P1]` 研究業績一覧を自動生成し、博士論文と公聴会用概要で 1 つのファイルを共有できます。
+- PDF しおり、自動相互参照、未使用時は自動で隠れる略語表・記号表に加え、図・表・数式・定理・アルゴリズム・コードの実例を収録しています。
+- 課題研究報告書、両面製本、草稿モード、色付きリンク、協働教育プログラム注記を 1 行で切り替えられます。
+
+[linwest/JAISTthesisLaTeX](https://github.com/linwest/JAISTthesisLaTeX) に着想を得て、最新の TeX Live・Overleaf と現行の JAIST 学位申請要項に合わせて更新・改良しました。
