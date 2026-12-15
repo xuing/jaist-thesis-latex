@@ -31,14 +31,11 @@
 - `phd-abstract.tex` —— 1 ページの英文要旨 PDF（`latexmk phd-abstract.tex`）。
 - `phd-hearing.tex` —— 公聴会用博士学位論文概要テンプレート（`latexmk phd-hearing.tex`）。
 
-## 公式テンプレートとの違い
+## 公式テンプレートではなく本テンプレートを使う理由
 
-JAIST の [学位申請関連書類ページ](https://www.jaist.ac.jp/education/degree-private/documents.html) に公式の Word・LaTeX テンプレートがあります。本リポジトリは公式の A4 レイアウト・表紙構成・製本順序および博士要項の書式を保ったまま、公式 TeX テンプレート（`thesis(E).tex`・`thesis(J).tex`）から次の点を変えています：
+JAIST の [学位申請関連書類ページ](https://www.jaist.ac.jp/education/degree-private/documents.html) には公式テンプレートがあります。本リポジトリは公式のレイアウトと書式要件を守ったまま、執筆や提出の手間を減らしています：
 
-| | 公式 LaTeX（`thesis(E).tex` / `thesis(J).tex`） | 本テンプレート（`english/` / `japanese/`） |
-| --- | --- | --- |
-| コンパイル環境 | `thesis(E).tex` は `[dvipdfmx]` 固定で未同梱の `boltzmann.jpg` を参照。`thesis(J).tex` は `jreport` / `pLaTeX` 前提 | 英語版は `pdfLaTeX` / `LuaLaTeX`、日本語版は `LuaLaTeX`（`ltjsreport`＋原ノ味フォント）で Overleaf・ローカル環境ともそのまま通る |
-| 学位種別 | 表紙の表記を手動で書き換える必要があり、要旨・公聴会用ファイルはない | `main.tex` の `degree=msc` / `rp` / `phd` で切替。博士表紙と 1 ページ 10 pt 英文要旨に自動対応し、`phd-abstract.tex`・`phd-hearing.tex` を同梱 |
-| ファイル構成 | 表紙・要旨・本文・参考文献が 1 つの `.tex` にまとまっている | `metadata.tex` と番号付き `chapters/`（`00_abstract`〜`99_appendix`）に分割 |
-| 参考文献・業績 | `\bibitem` を手書き、研究業績一覧はなし | Biber + IEEE 形式（`references.bib`）と種別ごとの `[P1]` 研究業績一覧（`publications.bib`）に対応 |
-| PDF・よく使う機能 | 通常の PDF 出力のみ | `pdfmanagement` がある環境で PDF/A-2b 出力に対応。PDF しおり、`\zcref` 相互参照、図表・数式・アルゴリズム・コード・略語一覧の例を収録 |
+- **Overleaf に上げてそのままコンパイルできる：** 英語版・日本語版とも Overleaf とローカル TeX Live でそのまま通り、サンプルのエラー修正や古い `pLaTeX` 環境の調整が不要です。
+- **修士・課題研究・博士を一括カバー：** オプション 1 行で学位種別を切り替えられ、博士表紙・1 ページ 10 pt の英文要旨に加え、独立ファイル `phd-abstract.tex` と公聴会用 `phd-hearing.tex` も揃っています。
+- **長文論文を管理しやすい：** メタデータ・各章・参考文献（`references.bib`）・研究業績一覧（`publications.bib`）を別ファイルに分割しており、`main.tex` を開けば Overleaf のアウトラインから各章へ直接移動できます。
+- **提出向け PDF と執筆サンプルを同梱：** しおり付き PDF/A-2b 出力と自動相互参照（`\zcref`）に対応し、図表・数式・アルゴリズム・コード・略語一覧の記述例も入っています。

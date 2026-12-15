@@ -31,14 +31,11 @@
 - `phd-abstract.tex` —— 1 页英文要旨独立 PDF（`latexmk phd-abstract.tex`）。
 - `phd-hearing.tex` —— 公听会用博士学位论文概要模板（`latexmk phd-hearing.tex`）。
 
-## 和学校官方模板的区别
+## 为什么选择本模板而非学校官方模板
 
-JAIST 在 [学位申请文档页面](https://www.jaist.ac.jp/education/degree-private/documents.html) 提供了官方 Word / LaTeX 模板。本仓库沿用官方的 A4 版式、封面结构、装订顺序和博士要项格式，与官方 TeX 模板（`thesis(E).tex` / `thesis(J).tex`）的具体区别如下：
+JAIST 在 [学位申请文档页面](https://www.jaist.ac.jp/education/degree-private/documents.html) 提供了官方模板。本仓库沿用官方版式与学位申请格式，同时带来几个实际好处：
 
-| | 官方 LaTeX 模板（`thesis(E).tex` / `thesis(J).tex`） | 本模板（`english/` / `japanese/`） |
-| --- | --- | --- |
-| 编译环境 | `thesis(E).tex` 写死了 `[dvipdfmx]`，还引用了包里没有的 `boltzmann.jpg`；`thesis(J).tex` 用的是旧 `jreport` / `pLaTeX` | 英文版直接跑 `pdfLaTeX` 或 `LuaLaTeX`；日文版用 `LuaLaTeX`（`ltjsreport` + 原ノ味フォント），Overleaf 和本地 TeX Live 都能直接编译 |
-| 学位切换 | 封面字样得手动改，没有单独的博士要旨和公听会概要模板 | 在 `main.tex` 里改一行 `degree=msc` / `rp` / `phd` 即可，博士封面和 1 页 10 pt 英文要旨自动生效，另附 `phd-abstract.tex` 和 `phd-hearing.tex` |
-| 目录结构 | 封面、摘要、正文和参考文献全堆在一个 `.tex` 文件里 | 元数据放在 `metadata.tex`，各章拆到 `chapters/`（`00_abstract`–`99_appendix`） |
-| 参考文献 | 手写 `\bibitem`，没有个人发表列表 | 用 Biber + IEEE 格式管理 `references.bib`，并在 `publications.bib` 里按类别生成 `[P1]` 发表列表 |
-| 输出与常用宏 | 普通 PDF | 支持 PDF/A-2b（环境带 `pdfmanagement` 时），配好 PDF 书签、`\zcref` 交叉引用，以及图表、公式、伪代码、代码高亮和缩写表写法示例 |
+- **上传 Overleaf 直接出 PDF：** 英文和日文压缩包在 Overleaf 和本地 TeX Live 都能直接编过，不用修官方示例里的报错，也不用折腾老式 `pLaTeX` 环境。
+- **硕博通用，博士配套齐全：** 改一行选项就能切换硕士论文、课题研究报告和博士论文；博士封面、1 页 10 pt 英文要旨，以及单独提交的 `phd-abstract.tex` 和公听会 `phd-hearing.tex` 都已配好。
+- **适合写长篇论文：** 元数据、各章正文、参考文献（`references.bib`）和个人发表列表（`publications.bib`）分文件管理，不用全塞在一个 `.tex` 里，Overleaf 打开 `main.tex` 也能直接用左侧大纲跳章节。
+- **交稿格式和常用排版省心：** 自动生成带书签的 PDF/A-2b 归档文件与交叉引用（`\zcref`），并附带图表、公式、伪代码、代码高亮和缩写表的现成写法示例。

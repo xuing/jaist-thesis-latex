@@ -31,14 +31,11 @@ Both `english/` and `japanese/` follow all formatting rules in the official JAIS
 - `phd-abstract.tex` — standalone 1-page English Abstract PDF (`latexmk phd-abstract.tex`).
 - `phd-hearing.tex` — formal hearing abstract template (`latexmk phd-hearing.tex`).
 
-## Official templates vs. this repo
+## Why use this instead of the official template
 
-JAIST publishes official Word and LaTeX templates on the [Degree Application Documents](https://www.jaist.ac.jp/education/degree-private/documents.html) page. This repo keeps the same A4 layout, cover format, front-matter order, and doctoral rules, with the following differences from `thesis(E).tex` and `thesis(J).tex`:
+JAIST publishes official templates on the [Degree Application Documents](https://www.jaist.ac.jp/education/degree-private/documents.html) page. This repo keeps the same official layout and formatting rules, with a few practical advantages:
 
-| | Official LaTeX (`thesis(E).tex` / `thesis(J).tex`) | This repo (`english/` / `japanese/`) |
-| --- | --- | --- |
-| Compiler | `thesis(E).tex` passes `[dvipdfmx]` and references a missing `boltzmann.jpg`; `thesis(J).tex` uses `jreport` / `pLaTeX` | English builds with `pdfLaTeX` or `LuaLaTeX`; Japanese builds with `LuaLaTeX` (`ltjsreport` + HaranoAji) on Overleaf and local TeX Live |
-| Degree options | Cover text edited by hand; no standalone abstract or hearing template | Switch `degree=msc` / `rp` / `phd` in `main.tex`; doctoral cover and 1-page 10 pt abstract adjust automatically; includes `phd-abstract.tex` and `phd-hearing.tex` |
-| Structure | Everything sits in one `.tex` file | Split into `metadata.tex` and numbered files under `chapters/` (`00_abstract`–`99_appendix`) |
-| Bibliography | Manual `\bibitem` list, no publications section | Biber + IEEE style (`references.bib`) and grouped `[P1]` publications list (`publications.bib`) |
-| PDF & extras | Plain PDF | PDF/A-2b metadata (when `pdfmanagement` is present), PDF bookmarks, `\zcref` cross-references, and sample figures, tables, algorithms, listings, and glossaries |
+- **Upload and compile on Overleaf:** Both the English and Japanese zips build on Overleaf and local TeX Live without fixing broken sample files or wrestling with legacy `pLaTeX` setup.
+- **All degrees and PhD extras in one place:** Switch between Master's, Research Project, and PhD with one option; PhD cover rules, the 1-page 10 pt abstract, `phd-abstract.tex`, and `phd-hearing.tex` are already set up.
+- **Easy to write a long thesis:** Metadata, chapters, references (`references.bib`), and your publication list (`publications.bib`) are split into separate files, and Overleaf's File Outline lists every chapter from `main.tex`.
+- **Submission-ready PDF and writing examples:** Outputs PDF/A-2b with bookmarks and automatic cross-references (`\zcref`), along with working examples for figures, tables, equations, algorithms, code listings, and glossaries.
