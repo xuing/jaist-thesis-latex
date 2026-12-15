@@ -22,19 +22,14 @@ Key files:
 - `chapters/` (abstract and chapters)
 - `references.bib` (bibliography)
 - `publications.bib` (your publications)
+- `phd-abstract.tex` (PhD only: 1-page English abstract)
+- `phd-hearing.tex` (PhD only: formal hearing abstract)
 
 For a Research Project Report, change `degree=msc` to `degree=rp` in `main.tex`.
 
-## Doctoral extras
-
-Both PhD zips follow the official JAIST Doctoral Degree Application Guides ([English](https://www.jaist.ac.jp/education/degree-private/data/d.as-guide-e.pdf), [Japanese](https://www.jaist.ac.jp/education/degree-private/data/d.as-guide.pdf)) and include two standalone files:
-
-- `phd-abstract.tex` (1-page English abstract)
-- `phd-hearing.tex` (formal hearing abstract)
-
 ## Why use this instead of the official template
 
-Compared with the [official JAIST templates](https://www.jaist.ac.jp/education/degree-private/documents.html), this repo keeps the official cover structure and front-matter order while saving setup work:
+Built around the [official JAIST templates](https://www.jaist.ac.jp/education/degree-private/documents.html) and Degree Application Guides (Master's: [EN](https://www.jaist.ac.jp/education/degree-private/data/m.as-guide-e.pdf) / [JA](https://www.jaist.ac.jp/education/degree-private/data/m.as-guide.pdf); PhD: [EN](https://www.jaist.ac.jp/education/degree-private/data/d.as-guide-e.pdf) / [JA](https://www.jaist.ac.jp/education/degree-private/data/d.as-guide.pdf)), this repo keeps the official cover structure and front-matter order while saving setup work:
 
 - Every zip compiles cleanly on Overleaf and local TeX Live with 0 warnings.
 - Separate Master's and PhD zips, with one-line switches for two-sided print, cover examiners, and Collaborative Education Program notices.

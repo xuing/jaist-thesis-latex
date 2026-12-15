@@ -22,19 +22,14 @@ JAIST 非官方学位论文 LaTeX 模板。
 - `chapters/`（摘要与各章正文）
 - `references.bib`（参考文献）
 - `publications.bib`（个人发表列表）
+- `phd-abstract.tex`（仅博士包：1 页英文要旨）
+- `phd-hearing.tex`（仅博士包：公听会论文概要）
 
 写硕士课题研究报告时，把 `main.tex` 里的 `degree=msc` 改成 `degree=rp`。
 
-## 博士配套文档
-
-遵循 JAIST 官方博士学位申请要项（[英文](https://www.jaist.ac.jp/education/degree-private/data/d.as-guide-e.pdf) / [日文](https://www.jaist.ac.jp/education/degree-private/data/d.as-guide.pdf)），博士包另含两个独立文档：
-
-- `phd-abstract.tex`（1 页英文要旨）
-- `phd-hearing.tex`（公听会论文概要）
-
 ## 为什么选择本模板而非学校官方模板
 
-对照 [JAIST 官方模板](https://www.jaist.ac.jp/education/degree-private/documents.html)，本模板保留官方封面结构与装订顺序，省去常见折腾：
+对照 [JAIST 官方模板](https://www.jaist.ac.jp/education/degree-private/documents.html) 与学位申请要项（硕士：[英文](https://www.jaist.ac.jp/education/degree-private/data/m.as-guide-e.pdf) / [日文](https://www.jaist.ac.jp/education/degree-private/data/m.as-guide.pdf)；博士：[英文](https://www.jaist.ac.jp/education/degree-private/data/d.as-guide-e.pdf) / [日文](https://www.jaist.ac.jp/education/degree-private/data/d.as-guide.pdf)），本模板保留官方封面结构与装订顺序，同时省去常见折腾：
 
 - 四套压缩包上传 Overleaf 或本地直接出 PDF，0 警告。
 - 硕博分包，一行切换单双面、封面审查委员栏与协同教育项目声明。

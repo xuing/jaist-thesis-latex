@@ -22,19 +22,14 @@ JAIST 向けの非公式学位論文 LaTeX テンプレートです。
 - `chapters/`（要旨と各章の本文）
 - `references.bib`（参考文献）
 - `publications.bib`（研究業績一覧）
+- `phd-abstract.tex`（博士版のみ：1 ページ英文要旨）
+- `phd-hearing.tex`（博士版のみ：公聴会用論文概要）
 
 課題研究報告書は `main.tex` の `degree=msc` を `degree=rp` に変更します。
 
-## 博士向け付属ファイル
-
-JAIST 公式の博士学位申請要項（[英語](https://www.jaist.ac.jp/education/degree-private/data/d.as-guide-e.pdf) / [日本語](https://www.jaist.ac.jp/education/degree-private/data/d.as-guide.pdf)）に準拠し、博士版には 2 つの独立ファイルを同梱しています。
-
-- `phd-abstract.tex`（1 ページ英文要旨）
-- `phd-hearing.tex`（公聴会用論文概要）
-
 ## 公式テンプレートではなく本テンプレートを使う理由
 
-[JAIST 公式テンプレート](https://www.jaist.ac.jp/education/degree-private/documents.html) の表紙構成と製本順序を保ちながら、執筆時の手間を減らしています。
+[JAIST 公式テンプレート](https://www.jaist.ac.jp/education/degree-private/documents.html) と学位申請要項（修士：[英語](https://www.jaist.ac.jp/education/degree-private/data/m.as-guide-e.pdf) / [日本語](https://www.jaist.ac.jp/education/degree-private/data/m.as-guide.pdf)、博士：[英語](https://www.jaist.ac.jp/education/degree-private/data/d.as-guide-e.pdf) / [日本語](https://www.jaist.ac.jp/education/degree-private/data/d.as-guide.pdf)）に沿った表紙構成と製本順序を保ちながら、執筆時の手間を減らしています。
 
 - 4 つの ZIP はいずれも Overleaf・ローカル環境でそのまま警告ゼロでビルドできます。
 - 修士・博士別パッケージに加え、両面印刷・表紙の審査委員欄・協働教育プログラム注記を 1 行で切り替えられます。
