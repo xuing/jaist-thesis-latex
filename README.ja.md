@@ -33,9 +33,11 @@
 
 ## 公式テンプレートではなく本テンプレートを使う理由
 
-JAIST の [学位申請関連書類ページ](https://www.jaist.ac.jp/education/degree-private/documents.html) には公式テンプレートがあります。本リポジトリは公式のレイアウトと書式要件を守ったまま、執筆や提出の手間を減らしています：
+JAIST の [学位申請関連書類ページ](https://www.jaist.ac.jp/education/degree-private/documents.html) には公式テンプレートがあります。本リポジトリは公式のレイアウトと書式要件を守りつつ、近年の LaTeX の実践的なベストプラクティスを取り入れています：
 
-- **Overleaf に上げてそのままコンパイルできる：** 英語版・日本語版とも Overleaf とローカル TeX Live でそのまま通り、サンプルのエラー修正や古い `pLaTeX` 環境の調整が不要です。
-- **修士・課題研究・博士を一括カバー：** オプション 1 行で学位種別を切り替えられ、博士表紙・1 ページ 10 pt の英文要旨に加え、独立ファイル `phd-abstract.tex` と公聴会用 `phd-hearing.tex` も揃っています。
-- **長文論文を管理しやすい：** メタデータ・各章・参考文献（`references.bib`）・研究業績一覧（`publications.bib`）を別ファイルに分割しており、`main.tex` を開けば Overleaf のアウトラインから各章へ直接移動できます。
-- **提出向け PDF と執筆サンプルを同梱：** しおり付き PDF/A-2b 出力と自動相互参照（`\zcref`）に対応し、図表・数式・アルゴリズム・コード・略語一覧の記述例も入っています。
+- **Overleaf 設定不要・警告ゼロでビルド：** 英語版・日本語版とも ZIP をアップロードするだけでビルドでき（日本語版は自動で LuaLaTeX に切り替わり、タイムゾーンも JST に対応）、ローカルも `latexmk` だけでフォントやパッケージの警告ゼロで通ります。公式サンプルのエラー修正や古い `pLaTeX` 設定は不要です。
+- **全学位・審査版・博士付属書類を一括対応：** `degree=msc` / `rp` / `phd`、片面・両面（`oneside` / `twoside`）、審査委員ページ（`examiners=true`）、協働教育プログラム注記を 1 行で切替。博士表紙・1 ページ 10 pt 英文要旨・`phd-abstract.tex`・`phd-hearing.tex` はすべて共通の `metadata.tex` を参照します。
+- **長文執筆とエディタ連携に強い構成：** メタデータ・各章・図・参考文献・研究業績を分割管理。`main.tex` を開けば Overleaf のアウトラインに全章が表示され、各子ファイルの `% !TEX` 指定により VS Code / TeXstudio / TeXShop からもそのままビルドと SyncTeX ジャンプができます。
+- **モダンな参考文献・研究業績管理（`biblatex` + Biber）：** `\bibitem` の手入力ではなく `references.bib` から UTF-8 のまま IEEE 形式で自動生成。`publications.bib` からは種別ごとの `[P1]` 研究業績一覧を自動出力し、本論文と公聴会用概要で共有できます。
+- **最新 LaTeX スタックと PDF/A-2b 出力：** LaTeX3 標準の `\DocumentMetadata` によるフォント完全埋め込み PDF/A-2b（JAIST の電子提出要件に準拠）、保守終了した `cleveref` の代替となる `zref-clever`（`\zcref`）、`microtype` による微調整に加え、`booktabs` + `siunitx` の表・TikZ 図・数式・アルゴリズム・コード・略語一覧の例を同梱しています。
+- **複数 TeX Live と veraPDF による自動検証：** 更新ごとに CI で TeX Live 2024 / 2025 / Latest のビルド、veraPDF による PDF/A-2b 検証、全ページ A4 チェック、警告ゼロ検査を自動実行しているため、提出直前の環境更新で壊れる心配を減らせます。

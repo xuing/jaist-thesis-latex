@@ -33,9 +33,11 @@ Both `english/` and `japanese/` follow all formatting rules in the official JAIS
 
 ## Why use this instead of the official template
 
-JAIST publishes official templates on the [Degree Application Documents](https://www.jaist.ac.jp/education/degree-private/documents.html) page. This repo keeps the same official layout and formatting rules, with a few practical advantages:
+JAIST publishes official templates on the [Degree Application Documents](https://www.jaist.ac.jp/education/degree-private/documents.html) page. This repo keeps the same official layout and formatting rules while applying modern LaTeX best practices:
 
-- **Upload and compile on Overleaf:** Both the English and Japanese zips build on Overleaf and local TeX Live without fixing broken sample files or wrestling with legacy `pLaTeX` setup.
-- **All degrees and PhD extras in one place:** Switch between Master's, Research Project, and PhD with one option; PhD cover rules, the 1-page 10 pt abstract, `phd-abstract.tex`, and `phd-hearing.tex` are already set up.
-- **Easy to write a long thesis:** Metadata, chapters, references (`references.bib`), and your publication list (`publications.bib`) are split into separate files, and Overleaf's File Outline lists every chapter from `main.tex`.
-- **Submission-ready PDF and writing examples:** Outputs PDF/A-2b with bookmarks and automatic cross-references (`\zcref`), along with working examples for figures, tables, equations, algorithms, code listings, and glossaries.
+- **Zero-config Overleaf & zero-warning builds:** Upload either zip to Overleaf (Japanese automatically routes to LuaLaTeX with JST timestamps) or run `latexmk` locally — both compile with 0 font or package warnings, without fixing broken official sample files or legacy `pLaTeX`.
+- **All degrees, review modes, and PhD extras:** Switch `degree=msc` / `rp` / `phd`, `layout=oneside` / `twoside`, `examiners=true` (for review copies), and Collaborative Education Program notices in one line. PhD cover rules, the 1-page 10 pt abstract, `phd-abstract.tex`, and `phd-hearing.tex` are already wired to share one `metadata.tex`.
+- **Built for long-form writing & IDEs:** Metadata, numbered chapters, figures, references, and publications live in separate files. Overleaf's File Outline lists all chapters directly from `main.tex`, and `% !TEX` directives let VS Code / TeXstudio / TeXShop build and SyncTeX-jump from any chapter file.
+- **Modern bibliography & publication lists (`biblatex` + Biber):** Native UTF-8 IEEE citations from `references.bib` instead of hand-typed `\bibitem` entries, plus an auto-grouped `[P1]` publication list from `publications.bib` shared with `phd-hearing.tex`.
+- **Up-to-date LaTeX stack & archival PDF/A-2b:** Uses LaTeX's native `\DocumentMetadata` for PDF/A-2b with 100% embedded fonts (matching JAIST's electronic submission rules), `zref-clever` (`\zcref`) instead of unmaintained `cleveref`, `microtype` typography, and working examples for `booktabs` + `siunitx` tables, TikZ figures, equations, algorithms, code listings, and glossaries.
+- **Continuously tested before release:** Every push is verified in CI across TeX Live 2024, 2025, and Latest with veraPDF PDF/A-2b validation, A4 page checks, and strict 0-warning checks — so an Overleaf or TeX Live update won't surprise you right before submission.

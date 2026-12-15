@@ -33,9 +33,11 @@
 
 ## 为什么选择本模板而非学校官方模板
 
-JAIST 在 [学位申请文档页面](https://www.jaist.ac.jp/education/degree-private/documents.html) 提供了官方模板。本仓库沿用官方版式与学位申请格式，同时带来几个实际好处：
+JAIST 在 [学位申请文档页面](https://www.jaist.ac.jp/education/degree-private/documents.html) 提供了官方模板。本仓库沿用官方版式与学位申请格式，并按现代 LaTeX 最佳实践做了整理：
 
-- **上传 Overleaf 直接出 PDF：** 英文和日文压缩包在 Overleaf 和本地 TeX Live 都能直接编过，不用修官方示例里的报错，也不用折腾老式 `pLaTeX` 环境。
-- **硕博通用，博士配套齐全：** 改一行选项就能切换硕士论文、课题研究报告和博士论文；博士封面、1 页 10 pt 英文要旨，以及单独提交的 `phd-abstract.tex` 和公听会 `phd-hearing.tex` 都已配好。
-- **适合写长篇论文：** 元数据、各章正文、参考文献（`references.bib`）和个人发表列表（`publications.bib`）分文件管理，不用全塞在一个 `.tex` 里，Overleaf 打开 `main.tex` 也能直接用左侧大纲跳章节。
-- **交稿格式和常用排版省心：** 自动生成带书签的 PDF/A-2b 归档文件与交叉引用（`\zcref`），并附带图表、公式、伪代码、代码高亮和缩写表的现成写法示例。
+- **Overleaf 免配置 + 零警告编译：** 英/日文压缩包上传 Overleaf 直接出 PDF（日文自动切到 LuaLaTeX，并已对齐日本 JST 时区），本地直接运行 `latexmk` 即可，全程 0 字体/宏包警告，不用修官方示例报错，也不用折腾老式 `pLaTeX`。
+- **覆盖全学位、审查版与博士配套文档：** 一行切换 `degree=msc` / `rp` / `phd`、单双面（`oneside` / `twoside`）、审查用委员页（`examiners=true`）与协働教育项目声明；博士封面、1 页 10 pt 英文要旨，以及 `phd-abstract.tex` 和 `phd-hearing.tex` 全部共享同一份 `metadata.tex`。
+- **顺手的长文目录与编辑器体验：** 元数据、各章正文、图片、参考文献与个人发表分文件管理；Overleaf 打开 `main.tex` 可直接用左侧大纲跳转各章，子文件已配好 `% !TEX` 指令，在 VS Code / TeXstudio / TeXShop 里改任意章节都能直接编译并 SyncTeX 跳转。
+- **现代参考文献与发表列表（`biblatex` + Biber）：** 用 `references.bib` 自动生成原生 UTF-8 的 IEEE 参考文献（告别手写 `\bibitem`），并用 `publications.bib` 按期刊/会议自动分组生成 `[P1]` 个人发表列表，主论文和公听会概要自动同步。
+- **现代 LaTeX 技术栈与 PDF/A-2b 归档输出：** 基于 LaTeX3 原生 `\DocumentMetadata` 生成 100% 嵌入字体的 PDF/A-2b（符合 JAIST 电子提交规范），采用 `zref-clever`（`\zcref`）替代已停止维护的 `cleveref`，启用 `microtype` 微排版，并附带 `booktabs` + `siunitx` 学术表格、TikZ 矢量图、公式、伪代码、代码高亮和缩写表示例。
+- **多版本 TeX Live 与 veraPDF 自动校验：** 每次更新都会在 CI 中跑完 TeX Live 2024 / 2025 / Latest 三版本构建、veraPDF PDF/A-2b 规范检验、逐页 A4 核查与零警告检查，避免交稿前因 Overleaf 或 TeX Live 升级突然编不过。
