@@ -78,6 +78,7 @@ jobs:
             texlive/texlive:latest sh -c '
             set -e
             biber --version >/dev/null
+            luaotfload-tool --update >/dev/null
             (cd /work/ja-phd && latexmk -quiet && latexmk -quiet phd-abstract.tex && latexmk -quiet phd-hearing.tex) & p1=$!
             (cd /work/ja-phd-opts && latexmk -quiet && cd /work/en-master && latexmk -quiet && cd /work/en-rp && latexmk -quiet) & p2=$!
             (cd /work/ja-master && latexmk -quiet -pdf main.tex && cd /work/en-phd && latexmk -quiet && latexmk -quiet phd-abstract.tex && latexmk -quiet phd-hearing.tex) & p3=$!
@@ -143,6 +144,7 @@ jobs:
             ${{ matrix.image }} sh -c '
             set -e
             biber --version >/dev/null
+            luaotfload-tool --update >/dev/null
             (cd /work/en-master && latexmk -quiet && cd /work/en-lua && latexmk -quiet -lualatex main.tex) & p1=$!
             (cd /work/en-phd && latexmk -quiet && latexmk -quiet phd-abstract.tex && latexmk -quiet phd-hearing.tex) & p2=$!
             (cd /work/ja-master && latexmk -quiet -pdf main.tex) & p3=$!
