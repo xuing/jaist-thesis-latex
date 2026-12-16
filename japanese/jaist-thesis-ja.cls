@@ -6,9 +6,10 @@
 %%   bindingoffset=<dim>          (default: 5mm when twoside, 0mm when oneside)
 %%   status=final|draft           (default: final; adds top DRAFT banner and visible \TODO notes)
 %%   colorlinks=false|true        (default: false; false = black links, true = colored links)
+%%   glsreset=none|chapter        (default: none; chapter resets glossary first-use expansion each chapter)
 
 \NeedsTeXFormat{LaTeX2e}[2022-06-01]
-\ProvidesClass{jaist-thesis-ja}[2026/04/19 v1.1.0 JAIST Japanese Thesis Class]
+\ProvidesClass{jaist-thesis-ja}[2026/12/16 v1.3.0 JAIST Japanese Thesis Class]
 
 \RequirePackage{iftex}
 \ifluatex\else
@@ -21,13 +22,15 @@
 \tl_new:N   \g__jaist_mode_tl
 \tl_new:N   \g__jaist_layout_tl
 \tl_new:N   \g__jaist_binding_tl
+\tl_new:N   \g__jaist_glsreset_tl
 \bool_new:N \g__jaist_draft_bool
 \bool_new:N \g__jaist_colorlinks_bool
 
-\tl_gset:Nn \g__jaist_degree_tl  { msc }
-\tl_gset:Nn \g__jaist_mode_tl    { thesis }
-\tl_gset:Nn \g__jaist_layout_tl  { oneside }
-\tl_gset:Nn \g__jaist_binding_tl { auto }
+\tl_gset:Nn \g__jaist_degree_tl   { msc }
+\tl_gset:Nn \g__jaist_mode_tl     { thesis }
+\tl_gset:Nn \g__jaist_layout_tl   { oneside }
+\tl_gset:Nn \g__jaist_binding_tl  { auto }
+\tl_gset:Nn \g__jaist_glsreset_tl { none }
 
 \DeclareKeys[jaist-thesis-ja]
   {
@@ -48,6 +51,14 @@
     draft .default:n = true,
     colorlinks .bool_gset:N = \g__jaist_colorlinks_bool,
     colorlinks .default:n = true,
+    glsreset .choices:nn = { none, chapter }
+      { \tl_gset_eq:NN \g__jaist_glsreset_tl \l_keys_choice_tl },
+    unknown .code:n =
+      {
+        \ClassError{jaist-thesis-ja}
+          {Unknown~option~'\l_keys_key_str'}
+          {Valid~options:~degree,~mode,~layout,~bindingoffset,~status,~colorlinks,~glsreset.}
+      },
   }
 \ProcessKeyOptions[jaist-thesis-ja]
 
@@ -65,6 +76,8 @@
   { \bool_if:NTF \g__jaist_draft_bool { #1 } { #2 } }
 \NewDocumentCommand{\jaistIfColorLinks}{+m+m}
   { \bool_if:NTF \g__jaist_colorlinks_bool { #1 } { #2 } }
+\NewDocumentCommand{\jaistIfGlsResetChapter}{+m+m}
+  { \str_if_eq:VnTF \g__jaist_glsreset_tl { chapter } { #1 } { #2 } }
 
 \NewDocumentCommand{\jaistBindingOffset}{}
   {
@@ -264,6 +277,13 @@
 \widowpenalty=4000
 \displaywidowpenalty=4000
 \emergencystretch=1em
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.75}
+\renewcommand{\textfraction}{0.10}
+\renewcommand{\floatpagefraction}{0.75}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{5}
 \RequirePackage{float}
 \RequirePackage{booktabs}
 \RequirePackage{multirow}
@@ -297,6 +317,7 @@
 }
 \RequirePackage{algpseudocode}
 \floatname{algorithm}{アルゴリズム}
+\renewcommand{\listalgorithmname}{アルゴリズム目次}
 
 \RequirePackage{listings}
 \RequirePackage{upquote}
@@ -328,6 +349,10 @@
 }
 \lstset{style=jaistcode}
 \renewcommand{\lstlistingname}{リスト}
+\renewcommand{\lstlistlistingname}{リスト目次}
+\DeclareRobustCommand{\code}[1]{%
+  \texorpdfstring{{\ttfamily\hyphenchar\font=-1\relax #1}}{#1}%
+}
 
 \RequirePackage{csquotes}
 \RequirePackage{xurl}
@@ -420,7 +445,12 @@
   \renewcommand*{\glsgroupskip}{}%
 }
 \setglossarystyle{jaistlist}
-\jaistIfThesisMode{\makenoidxglossaries}{}
+\jaistIfThesisMode{%
+  \makenoidxglossaries
+  \jaistIfGlsResetChapter{%
+    \AddToHook{cmd/@chapter/before}{\glsresetall}%
+  }{}%
+}{}
 
 \jaistIfThesisMode{%
   \theoremstyle{definition}
@@ -641,7 +671,38 @@
   }%
 }
 
+\newbool{jaist@list@nogls}
+\newbool{jaist@list@allgls}
+\newbool{jaist@list@listings}
+\newbool{jaist@list@algorithms}
+\ExplSyntaxOn
+\cs_new_protected:Npn \jaist_parse_list_opts:n #1
+  {
+    \boolfalse{jaist@list@nogls}
+    \boolfalse{jaist@list@allgls}
+    \boolfalse{jaist@list@listings}
+    \boolfalse{jaist@list@algorithms}
+    \clist_map_inline:nn { #1 }
+      {
+        \str_case:nnF { ##1 }
+          {
+            { noglossary }  { \booltrue{jaist@list@nogls} }
+            { allglossary } { \booltrue{jaist@list@allgls} }
+            { listings }    { \booltrue{jaist@list@listings} }
+            { algorithms }  { \booltrue{jaist@list@algorithms} }
+          }
+          {
+            \ClassError{jaist-thesis-ja}
+              {Unknown~option~'##1'~for~\string\makejaistlists}
+              {Valid~options:~noglossary,~allglossary,~listings,~algorithms.}
+          }
+      }
+  }
+\cs_new_eq:NN \@jaistParseListOpts \jaist_parse_list_opts:n
+\ExplSyntaxOff
+
 \newcommand{\makejaistlists}[1][]{%
+  \@jaistParseListOpts{#1}%
   \@jaistClearPage
   \phantomsection
   \addcontentsline{toc}{chapter}{\contentsname}%
@@ -660,17 +721,30 @@
   \addcontentsline{toc}{chapter}{\listtablename}%
   \listoftables
 
-  \def\@jaist@listarg{#1}%
-  \def\@jaist@nogls{noglossary}%
+  \ifbool{jaist@list@algorithms}{%
+    \@jaistClearPage
+    \phantomsection
+    \addcontentsline{toc}{chapter}{\listalgorithmname}%
+    \listofalgorithms
+  }{}%
+
+  \ifbool{jaist@list@listings}{%
+    \@jaistClearPage
+    \phantomsection
+    \addcontentsline{toc}{chapter}{\lstlistlistingname}%
+    \lstlistoflistings
+  }{}%
+
   \global\let\warn@noprintglossary\relax
-  \ifx\@jaist@listarg\@jaist@nogls\else
+  \ifbool{jaist@list@nogls}{}{%
+    \ifbool{jaist@list@allgls}{\glsaddall}{}%
     \ifcsdef{@glsref@abbreviations}{%
       \printnoidxglossary[type=abbreviations,sort=letter,title={略語一覧}]%
     }{}%
     \ifcsdef{@glsref@symbols}{%
       \printnoidxglossary[type=symbols,sort=use,title={記号一覧}]%
     }{}%
-  \fi
+  }%
   \glsresetall
 }
 
