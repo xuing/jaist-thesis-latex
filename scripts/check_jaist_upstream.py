@@ -82,6 +82,12 @@ def main() -> int:
     )
     parser.add_argument("--update-baseline", action="store_true")
     parser.add_argument("--report-file", type=Path)
+    parser.add_argument(
+        "--open-issue",
+        action="store_true",
+        help="When changes are detected, open or update a GitHub Issue via gh CLI",
+    )
+    parser.add_argument("--repo", default="xuing/jaist-thesis-latex")
     args = parser.parse_args()
 
     try:
@@ -141,6 +147,34 @@ def main() -> int:
     print(report)
     if args.report_file:
         args.report_file.write_text(report, encoding="utf-8")
+    if args.open_issue:
+        title = "[Upstream] JAIST official thesis guides or templates updated"
+        existing = subprocess.run(
+            [
+                "gh", "issue", "list", "--repo", args.repo, "--state", "open",
+                "--search", f'in:title "{title}"', "--json", "number",
+            ],
+            capture_output=True, text=True, check=True,
+        ).stdout
+        items = json.loads(existing)
+        with tempfile.NamedTemporaryFile("w", suffix=".md", delete=False, encoding="utf-8") as fh:
+            fh.write(report)
+            body_path = Path(fh.name)
+        try:
+            if items:
+                num = str(items[0]["number"])
+                subprocess.run(
+                    ["gh", "issue", "edit", num, "--repo", args.repo, "--body-file", str(body_path)],
+                    check=True,
+                )
+                print(f"Updated existing open issue #{num}")
+            else:
+                subprocess.run(
+                    ["gh", "issue", "create", "--repo", args.repo, "--title", title, "--body-file", str(body_path)],
+                    check=True,
+                )
+        finally:
+            body_path.unlink(missing_ok=True)
     return 2
 
 
