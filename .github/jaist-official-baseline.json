@@ -1,0 +1,29 @@
+{
+  "documents_url": "https://www.jaist.ac.jp/education/degree-private/documents.html",
+  "template_zips": [
+    "https://www.jaist.ac.jp/education/degree-private/data/thesistamplate_docx2504.zip",
+    "https://www.jaist.ac.jp/education/degree-private/data/thesistamplate_tex2504.zip"
+  ],
+  "guides": {
+    "m.as-guide-e.pdf": {
+      "url": "https://www.jaist.ac.jp/education/degree-private/data/m.as-guide-e.pdf",
+      "text_sha256": "0b379abe3312c05e44522ff396561d6a44f992eb331281bd2a7384611cfa1ac9",
+      "text_chars": 15686
+    },
+    "m.as-guide.pdf": {
+      "url": "https://www.jaist.ac.jp/education/degree-private/data/m.as-guide.pdf",
+      "text_sha256": "d35b9e279c83b2f33393541e3dcc8f1ade82031355a7e4cdcb3d312dda023117",
+      "text_chars": 6412
+    },
+    "d.as-guide-e.pdf": {
+      "url": "https://www.jaist.ac.jp/education/degree-private/data/d.as-guide-e.pdf",
+      "text_sha256": "5d01802ee00f06915013b2a3fb7ff8c60041ceec30a8e1a4cc330a01071101e6",
+      "text_chars": 16417
+    },
+    "d.as-guide.pdf": {
+      "url": "https://www.jaist.ac.jp/education/degree-private/data/d.as-guide.pdf",
+      "text_sha256": "25c90e0ffceb718b9c8941fdafadd06ba95fd58609bc0818d312cac4d1d2cc5d",
+      "text_chars": 6525
+    }
+  }
+}

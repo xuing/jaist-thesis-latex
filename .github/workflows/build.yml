@@ -7,11 +7,17 @@ on:
     paths-ignore:
       - '**/*.md'
       - 'LICENSE'
+      - '.github/jaist-official-baseline.json'
+      - '.github/workflows/watch-jaist-guides.yml'
+      - 'scripts/check_jaist_upstream.py'
   pull_request:
     branches: [main]
     paths-ignore:
       - '**/*.md'
       - 'LICENSE'
+      - '.github/jaist-official-baseline.json'
+      - '.github/workflows/watch-jaist-guides.yml'
+      - 'scripts/check_jaist_upstream.py'
   workflow_dispatch:
 
 concurrency:
