@@ -56,8 +56,8 @@
     unknown .code:n =
       {
         \ClassError{jaist-thesis-ja}
-          {Unknown~option~'\l_keys_key_str'}
-          {Valid~options:~degree,~mode,~layout,~bindingoffset,~status,~colorlinks,~glsreset.}
+          {Unknown~option~'\l_keys_key_str'~(valid:~degree,~mode,~layout,~bindingoffset,~status,~colorlinks,~glsreset)}
+          {Fix~or~remove~the~option~in~\string\documentclass[...]{jaist-thesis-ja}.}
       },
   }
 \ProcessKeyOptions[jaist-thesis-ja]
@@ -350,9 +350,20 @@
 \lstset{style=jaistcode}
 \renewcommand{\lstlistingname}{リスト}
 \renewcommand{\lstlistlistingname}{リスト目次}
-\DeclareRobustCommand{\code}[1]{%
-  \texorpdfstring{{\ttfamily\hyphenchar\font=-1\relax #1}}{#1}%
-}
+\ExplSyntaxOn
+\tl_new:N \l__jaist_code_tl
+\cs_new_protected:Npn \__jaist_code:n #1
+  {
+    \tl_set:Nn \l__jaist_code_tl { #1 }
+    \regex_replace_all:nnN { \cD\_ } { \c{_} } \l__jaist_code_tl
+    \regex_replace_all:nnN { ( \c{_} | [\.\/\:]+ ) } { \1 \c{allowbreak} } \l__jaist_code_tl
+    \mode_if_math:TF
+      { \mbox { \ttfamily \l__jaist_code_tl } }
+      { \group_begin: \ttfamily \hyphenchar \font = -1 \scan_stop: \l__jaist_code_tl \group_end: }
+  }
+\cs_new_eq:NN \jaistCodeTypeset \__jaist_code:n
+\ExplSyntaxOff
+\DeclareRobustCommand{\code}[1]{\texorpdfstring{\jaistCodeTypeset{#1}}{#1}}
 
 \RequirePackage{csquotes}
 \RequirePackage{xurl}
@@ -380,6 +391,10 @@
 \bookmarksetup{numbered,open,openlevel=1}
 
 \jaistIfThesisMode{%
+  \AddToHook{cmd/@chapter/before}{%
+    \addtocontents{loa}{\protect\addvspace{10\p@}}%
+    \addtocontents{lol}{\protect\addvspace{10\p@}}%
+  }%
   \renewcommand*{\theHalgorithm}{\thechapter.\arabic{algorithm}}%
   \AtBeginDocument{%
     \@ifundefined{theHlstlisting}{}{%
