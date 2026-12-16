@@ -86,84 +86,17 @@ jobs:
             wait "$p2"
             wait "$p3"
             wait "$p4"
+            cp -r /work/en-master /work/en-badopt
+            sed -i "s/^  status=final,\$/  staus=final,/" /work/en-badopt/main.tex
+            if (cd /work/en-badopt && latexmk -quiet >/dev/null 2>&1); then
+              echo "FAIL: unknown class option did not abort" >&2
+              exit 1
+            fi
+            grep -q "Class jaist-thesis Error: Unknown option '\''staus'\''" /work/en-badopt/main.log
           '
 
-      - name: Verify A4, embedded fonts, logs, page counts, and ISO 19005-2 (PDF/A-2b)
-        run: |
-          python3 - <<'PY'
-          import re, subprocess, sys, xml.etree.ElementTree as ET
-          from pathlib import Path
-
-          A4_W, A4_H, TOL = 595.276, 841.890, 1.5
-          WARN_RE = re.compile(
-              r"! LaTeX Error|Emergency stop|Undefined control sequence|There were undefined references|"
-              r"Citation .* undefined|Missing character:|Overfull \\hbox|Overfull \\vbox|Unused global option|"
-              r"LaTeX Font Warning|LaTeX Warning:|LaTeX3 Warning:|Class [a-zA-Z0-9_-]+ Warning:|Package [a-zA-Z0-9_-]+ Warning:"
-          )
-          targets = [
-              ("/tmp/ci-work/en-master/main.pdf", None),
-              ("/tmp/ci-work/en-lua/main.pdf", None),
-              ("/tmp/ci-work/en-rp/main.pdf", None),
-              ("/tmp/ci-work/en-phd/main.pdf", None),
-              ("/tmp/ci-work/en-phd/phd-abstract.pdf", 1),
-              ("/tmp/ci-work/en-phd/phd-hearing.pdf", None),
-              ("/tmp/ci-work/en-phd-opts/main.pdf", None),
-              ("/tmp/ci-work/ja-master/main.pdf", None),
-              ("/tmp/ci-work/ja-rp/main.pdf", None),
-              ("/tmp/ci-work/ja-phd/main.pdf", None),
-              ("/tmp/ci-work/ja-phd/phd-abstract.pdf", 1),
-              ("/tmp/ci-work/ja-phd/phd-hearing.pdf", None),
-              ("/tmp/ci-work/ja-phd-opts/main.pdf", None),
-          ]
-          errors = []
-          for rel, exact_pages in targets:
-              pdf = Path(rel)
-              if not pdf.is_file() or pdf.stat().st_size == 0:
-                  errors.append(f"{rel}: missing or empty PDF")
-                  continue
-              log_path = pdf.with_suffix(".log")
-              if not log_path.is_file() or log_path.stat().st_size == 0:
-                  errors.append(f"{rel}: missing or empty log")
-                  continue
-              info = subprocess.run(["pdfinfo", str(pdf)], capture_output=True, text=True, check=True).stdout
-              meta = dict(line.split(":", 1) for line in info.splitlines() if ":" in line)
-              pages = int(meta["Pages"].strip())
-              if exact_pages is not None and pages != exact_pages:
-                  errors.append(f"{rel}: expected {exact_pages} page(s), got {pages}")
-              if meta["Encrypted"].strip().lower() != "no":
-                  errors.append(f"{rel}: encrypted")
-              boxes = subprocess.run(["pdfinfo", "-f", "1", "-l", str(pages), str(pdf)], capture_output=True, text=True, check=True).stdout
-              for pg, ws, hs in re.findall(r"Page\s+(\d+)\s+size:\s+([0-9.]+)\s+x\s+([0-9.]+)\s+pts", boxes):
-                  if abs(float(ws) - A4_W) > TOL or abs(float(hs) - A4_H) > TOL:
-                      errors.append(f"{rel} p.{pg}: non-A4 {ws}x{hs}")
-              fonts = subprocess.run(["pdffonts", str(pdf)], capture_output=True, text=True, check=True).stdout
-              for ln in [x for x in fonts.splitlines()[2:] if x.strip()]:
-                  if ln.split()[-5] != "yes":
-                      errors.append(f"{rel}: unembedded font: {ln}")
-              log = log_path.read_text(encoding="utf-8", errors="replace")
-              if WARN_RE.search(log):
-                  errors.append(f"{rel}: error/warning in build log")
-              print(f"[CHECKED] {rel} pages={pages}")
-
-          if not errors:
-              pdf_args = [rel for rel, _ in targets]
-              vp = subprocess.run(["verapdf", "-f", "2b", "--format", "mrr", *pdf_args], capture_output=True, text=True, check=False)
-              jobs = ET.fromstring(vp.stdout).findall(".//job")
-              if len(jobs) != len(targets):
-                  errors.append(f"veraPDF returned {len(jobs)} job(s), expected {len(targets)}")
-              for job in jobs:
-                  name = job.findtext(".//item/name") or "unknown"
-                  reps = job.findall(".//validationReport")
-                  if not reps or any(r.attrib.get("isCompliant") != "true" for r in reps):
-                      errors.append(f"{name}: veraPDF PDF/A-2b non-compliant")
-
-          ja_text = subprocess.run(["pdftotext", "/tmp/ci-work/ja-master/main.pdf", "-"], capture_output=True, text=True, check=True).stdout
-          if not re.search(r"第\s*3\s*章、\s*4\s*章", ja_text) or re.search(r"[図表第]\s*\d+(\.\d+)?\s*(章|節)?\s*(and|to)\s*\d+", ja_text):
-              errors.append("ja-master/main.pdf: multi-label Japanese zcref failed localization")
-          if errors:
-              sys.exit("\n".join(errors))
-          print(f"ALL {len(targets)} PDF CHECKS (4 RELEASE ZIPS + 5 SMOKE VARIANTS) PASSED.")
-          PY
+      - name: Verify A4, embedded fonts, logs, JAIST official guides, and ISO 19005-2 (PDF/A-2b)
+        run: python3 scripts/verify_jaist_guides.py /tmp/ci-work --verapdf
 
       - name: Upload verified sample PDFs
         uses: actions/upload-artifact@v4
